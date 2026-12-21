@@ -1,0 +1,6 @@
+{
+  "name": "MUIÉ",
+  "description": "MUIÉ — Moda que inspira. Loja online de moda feminina de luxo em Angola.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
