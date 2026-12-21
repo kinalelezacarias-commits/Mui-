@@ -63,28 +63,30 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
   };
 
   return (
-    <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 md:py-12">
+    <section className="muie-container py-6 sm:py-8 md:py-12">
       <button
         type="button"
         onClick={onBack}
-        className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-[#5C5040] hover:text-[#0A0908] transition-colors cursor-pointer"
+        className="mb-5 sm:mb-6 inline-flex min-h-[40px] items-center gap-2 text-sm font-medium text-[#5C5040] hover:text-[#0A0908] transition-colors cursor-pointer"
       >
         <ArrowLeft className="h-4 w-4" />
         <span>Voltar ao catálogo</span>
       </button>
 
-      <div className="grid grid-cols-1 lg:grid-cols-[1.08fr_1fr] gap-8 lg:gap-12 items-start">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[1.08fr_1fr] gap-6 sm:gap-8 lg:gap-12 items-start">
         {/* Sticky Left Gallery */}
-        <div className="lg:sticky lg:top-28 overflow-hidden rounded-3xl bg-[#EAE0CF] border border-[#E7DAC4]">
-          <div className="relative aspect-[3/4] w-full">
+        <div className="md:sticky md:top-28 overflow-hidden rounded-2xl sm:rounded-3xl bg-[#EAE0CF] border border-[#E7DAC4]">
+          <div className="relative aspect-[3/4] max-h-[75dvh] md:max-h-none w-full">
             <SafeImage
               src={product.imageUrl}
               alt={product.title}
               fallbackTitle={product.title}
+              loading="eager"
+              fetchPriority="high"
               className={`h-full w-full object-cover ${product.imagePosition || 'object-center'}`}
             />
             {hasDiscount && (
-              <span className="absolute top-4 left-4 rounded-full bg-[#0A0908] px-3 py-1 text-xs font-semibold text-[#EBD09B] tabular-nums">
+              <span className="absolute top-3.5 left-3.5 sm:top-4 sm:left-4 rounded-full bg-[#0A0908] px-3 py-1 text-xs font-semibold text-[#EBD09B] tabular-nums">
                 -{product.discountPercent}%
               </span>
             )}
@@ -92,8 +94,8 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
         </div>
 
         {/* Right Contiguous Purchase Module */}
-        <div className="flex flex-col">
-          <div className="flex items-center gap-2 text-xs text-[#7A6E5C] uppercase tracking-[0.16em]">
+        <div className="flex flex-col min-w-0">
+          <div className="flex flex-wrap items-center gap-2 text-[11px] sm:text-xs text-[#7A6E5C] uppercase tracking-[0.16em]">
             <span>Muié</span>
             <span aria-hidden="true">·</span>
             <span>{categoryLabel}</span>
@@ -105,16 +107,16 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
             )}
           </div>
 
-          <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[#0A0908] mt-2 leading-tight">
+          <h1 className="font-display text-[clamp(1.7rem,3.6vw,2.5rem)] font-semibold text-[#0A0908] mt-2 leading-tight">
             {product.title}
           </h1>
 
-          <div className="mt-4 flex items-baseline gap-3 tabular-nums">
-            <span className="text-2xl sm:text-3xl font-bold text-[#0A0908]">
+          <div className="mt-3 sm:mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1 tabular-nums">
+            <span className="text-[clamp(1.4rem,2.6vw,1.95rem)] font-bold text-[#0A0908]">
               {formatKz(product.priceKz)}
             </span>
             {hasDiscount && product.originalPriceKz && product.originalPriceKz > product.priceKz && (
-              <span className="text-lg text-[#8A7D6A] line-through">
+              <span className="text-base sm:text-lg text-[#8A7D6A] line-through">
                 {formatKz(product.originalPriceKz)}
               </span>
             )}
@@ -183,12 +185,12 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
           </div>
 
           {/* Quantity + Actions */}
-          <div className="mt-8 flex flex-col sm:flex-row gap-3">
-            <div className="inline-flex items-center justify-between rounded-xl border border-[#D4C3A3] bg-[#FBF8F3] px-2 h-12 sm:w-32 shrink-0">
+          <div className="mt-7 sm:mt-8 flex flex-wrap sm:flex-nowrap gap-2.5 sm:gap-3">
+            <div className="inline-flex items-center justify-between rounded-xl border border-[#D4C3A3] bg-[#FBF8F3] px-2 h-12 flex-1 min-w-[120px] sm:flex-none sm:w-32 shrink-0">
               <button
                 type="button"
                 onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                className="p-2 text-[#0A0908] hover:text-[#B0873E] cursor-pointer"
+                className="flex h-9 w-9 items-center justify-center text-[#0A0908] hover:text-[#B0873E] cursor-pointer"
                 aria-label="Diminuir quantidade"
               >
                 <Minus className="h-4 w-4" />
@@ -197,7 +199,7 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
               <button
                 type="button"
                 onClick={() => setQuantity((q) => Math.min(Math.max(1, product.stock), q + 1))}
-                className="p-2 text-[#0A0908] hover:text-[#B0873E] cursor-pointer"
+                className="flex h-9 w-9 items-center justify-center text-[#0A0908] hover:text-[#B0873E] cursor-pointer"
                 aria-label="Aumentar quantidade"
               >
                 <Plus className="h-4 w-4" />
@@ -206,9 +208,22 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
 
             <button
               type="button"
+              onClick={() => onToggleFavorite(product)}
+              className={`sm:order-3 inline-flex h-12 w-12 items-center justify-center rounded-xl border transition-all cursor-pointer shrink-0 ${
+                isFavorite
+                  ? 'bg-[#0A0908] text-[#D4AE6A] border-[#0A0908]'
+                  : 'bg-[#FBF8F3] text-[#0A0908] border-[#D4C3A3] hover:border-[#0A0908]'
+              }`}
+              aria-label={isFavorite ? 'Remover dos favoritos' : 'Guardar nos favoritos'}
+            >
+              <Heart className="h-5 w-5" fill={isFavorite ? 'currentColor' : 'none'} />
+            </button>
+
+            <button
+              type="button"
               onClick={handleAdd}
               disabled={product.stock <= 0}
-              className={`flex-1 inline-flex h-12 items-center justify-center gap-2.5 rounded-xl px-6 text-sm font-semibold cursor-pointer whitespace-nowrap ${
+              className={`sm:order-2 w-full sm:w-auto sm:flex-1 inline-flex h-12 items-center justify-center gap-2.5 rounded-xl px-5 sm:px-6 text-sm font-semibold cursor-pointer whitespace-nowrap ${
                 product.stock <= 0
                   ? 'bg-[#E3D8C6] text-[#7A6E5C] cursor-not-allowed'
                   : addedFeedback
@@ -227,19 +242,6 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
                   <span>{product.stock <= 0 ? 'Esgotado' : 'Adicionar ao Carrinho'}</span>
                 </>
               )}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => onToggleFavorite(product)}
-              className={`inline-flex h-12 w-12 items-center justify-center rounded-xl border transition-all cursor-pointer shrink-0 ${
-                isFavorite
-                  ? 'bg-[#0A0908] text-[#D4AE6A] border-[#0A0908]'
-                  : 'bg-[#FBF8F3] text-[#0A0908] border-[#D4C3A3] hover:border-[#0A0908]'
-              }`}
-              aria-label={isFavorite ? 'Remover dos favoritos' : 'Guardar nos favoritos'}
-            >
-              <Heart className="h-5 w-5" fill={isFavorite ? 'currentColor' : 'none'} />
             </button>
           </div>
 
@@ -273,7 +275,7 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
           <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#0A0908] mb-6">
             Também pode gostar
           </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 lg:gap-6">
             {relatedProducts.slice(0, 4).map((item) => (
               <ProductCard
                 key={item.id}

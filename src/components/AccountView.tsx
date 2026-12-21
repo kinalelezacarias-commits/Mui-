@@ -144,27 +144,27 @@ export const AccountView: React.FC<AccountViewProps> = ({
   }
 
   return (
-    <section className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-10">
+    <section className="muie-container py-7 sm:py-10">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#E7DAC4]">
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3.5 sm:gap-4 min-w-0">
           {user.photoURL ? (
             <img
               src={user.photoURL}
               alt={user.displayName || 'Cliente Muié'}
               referrerPolicy="no-referrer"
-              className="h-14 w-14 rounded-full object-cover ring-2 ring-[#D4AE6A]"
+              className="h-12 w-12 sm:h-14 sm:w-14 shrink-0 rounded-full object-cover ring-2 ring-[#D4AE6A]"
             />
           ) : (
-            <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#0A0908] text-[#EBD09B] font-display text-xl font-semibold">
+            <div className="flex h-12 w-12 sm:h-14 sm:w-14 shrink-0 items-center justify-center rounded-full bg-[#0A0908] text-[#EBD09B] font-display text-lg sm:text-xl font-semibold">
               {(user.displayName || user.email || 'M').slice(0, 1).toUpperCase()}
             </div>
           )}
-          <div>
-            <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[#0A0908]">
+          <div className="min-w-0">
+            <h1 className="font-display text-xl sm:text-3xl font-semibold text-[#0A0908] truncate">
               {user.displayName || 'Cliente Muié'}
             </h1>
-            <p className="text-sm text-[#6B5D4A]">{user.email}</p>
+            <p className="text-xs sm:text-sm text-[#6B5D4A] break-all">{user.email}</p>
           </div>
         </div>
 
@@ -191,41 +191,41 @@ export const AccountView: React.FC<AccountViewProps> = ({
       </div>
 
       {/* Tabs */}
-      <div className="mt-6 flex items-center gap-2 border-b border-[#E7DAC4] overflow-x-auto">
+      <div className="mt-6 flex items-center gap-1 sm:gap-2 border-b border-[#E7DAC4] overflow-x-auto muie-no-scrollbar">
         <button
           type="button"
           onClick={() => setTab('perfil')}
-          className={`inline-flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap cursor-pointer ${
+          className={`inline-flex min-h-[44px] items-center gap-2 px-3.5 sm:px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
             tab === 'perfil'
               ? 'border-[#0A0908] text-[#0A0908]'
               : 'border-transparent text-[#6B5D4A] hover:text-[#0A0908]'
           }`}
         >
-          <UserIcon className="h-4 w-4" />
+          <UserIcon className="h-4 w-4 shrink-0" />
           <span>Perfil</span>
         </button>
         <button
           type="button"
           onClick={() => setTab('encomendas')}
-          className={`inline-flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap cursor-pointer ${
+          className={`inline-flex min-h-[44px] items-center gap-2 px-3.5 sm:px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
             tab === 'encomendas'
               ? 'border-[#0A0908] text-[#0A0908]'
               : 'border-transparent text-[#6B5D4A] hover:text-[#0A0908]'
           }`}
         >
-          <Package className="h-4 w-4" />
+          <Package className="h-4 w-4 shrink-0" />
           <span>Encomendas ({orders.length})</span>
         </button>
         <button
           type="button"
           onClick={() => setTab('favoritos')}
-          className={`inline-flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap cursor-pointer ${
+          className={`inline-flex min-h-[44px] items-center gap-2 px-3.5 sm:px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
             tab === 'favoritos'
               ? 'border-[#0A0908] text-[#0A0908]'
               : 'border-transparent text-[#6B5D4A] hover:text-[#0A0908]'
           }`}
         >
-          <Heart className="h-4 w-4" />
+          <Heart className="h-4 w-4 shrink-0" />
           <span>Favoritos ({favoriteProducts.length})</span>
         </button>
       </div>
@@ -249,7 +249,7 @@ export const AccountView: React.FC<AccountViewProps> = ({
                 required
                 value={displayName}
                 onChange={(e) => setDisplayName(e.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-[#D4C3A3] bg-[#FBF8F3] px-4 py-2.5 text-sm focus:border-[#B0873E] focus:outline-none"
+                className="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#D4C3A3] bg-[#FBF8F3] px-4 py-2.5 text-base sm:text-sm focus:border-[#B0873E] focus:outline-none"
               />
             </label>
             <label className="block">
@@ -261,7 +261,7 @@ export const AccountView: React.FC<AccountViewProps> = ({
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="+244 923 000 000"
-                className="mt-1.5 w-full rounded-xl border border-[#D4C3A3] bg-[#FBF8F3] px-4 py-2.5 text-sm focus:border-[#B0873E] focus:outline-none"
+                className="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#D4C3A3] bg-[#FBF8F3] px-4 py-2.5 text-base sm:text-sm focus:border-[#B0873E] focus:outline-none"
               />
             </label>
             <label className="block">
@@ -271,7 +271,7 @@ export const AccountView: React.FC<AccountViewProps> = ({
               <select
                 value={province}
                 onChange={(e) => setProvince(e.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-[#D4C3A3] bg-[#FBF8F3] px-4 py-2.5 text-sm focus:border-[#B0873E] focus:outline-none"
+                className="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#D4C3A3] bg-[#FBF8F3] px-4 py-2.5 text-base sm:text-sm focus:border-[#B0873E] focus:outline-none"
               >
                 {ANGOLA_PROVINCES.map((p) => (
                   <option key={p} value={p}>
@@ -289,7 +289,7 @@ export const AccountView: React.FC<AccountViewProps> = ({
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
                 placeholder="Bairro, rua e referência em Angola"
-                className="mt-1.5 w-full rounded-xl border border-[#D4C3A3] bg-[#FBF8F3] px-4 py-2.5 text-sm focus:border-[#B0873E] focus:outline-none"
+                className="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#D4C3A3] bg-[#FBF8F3] px-4 py-2.5 text-base sm:text-sm focus:border-[#B0873E] focus:outline-none"
               />
             </label>
             {profileMessage && (
@@ -298,7 +298,7 @@ export const AccountView: React.FC<AccountViewProps> = ({
             <button
               type="submit"
               disabled={savingProfile}
-              className="muie-gold-gradient rounded-xl px-7 py-2.5 text-sm font-semibold text-[#0A0908] cursor-pointer disabled:opacity-60"
+              className="muie-gold-gradient min-h-[44px] w-full sm:w-auto rounded-xl px-7 py-2.5 text-sm font-semibold text-[#0A0908] cursor-pointer disabled:opacity-60"
             >
               {savingProfile ? 'A guardar...' : 'Guardar Alterações'}
             </button>
@@ -374,7 +374,7 @@ export const AccountView: React.FC<AccountViewProps> = ({
                 </p>
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              <div className="grid grid-cols-1 min-[360px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5 lg:gap-6">
                 {favoriteProducts.map((product) => (
                   <ProductCard
                     key={product.id}

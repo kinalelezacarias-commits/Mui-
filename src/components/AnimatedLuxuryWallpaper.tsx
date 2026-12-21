@@ -37,17 +37,31 @@ export const AnimatedLuxuryWallpaper: React.FC<AnimatedLuxuryWallpaperProps> = (
       window.matchMedia &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+    const isCoarsePointer =
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(pointer: coarse)').matches;
+
     let rafId = 0;
     let width = 0;
     let height = 0;
     let dpr = 1;
+    let isMobile = false;
+    let isHidden = typeof document !== 'undefined' ? document.hidden : false;
+    let lastFrameTime = 0;
 
-    const particleCount = theme === 'obsidian' ? 88 : 78;
     const particles: DustParticle[] = [];
+
+    const getParticleCount = (w: number) => {
+      if (w < 640) return theme === 'obsidian' ? 30 : 24;
+      if (w < 1024) return theme === 'obsidian' ? 52 : 44;
+      return theme === 'obsidian' ? 88 : 78;
+    };
 
     const initParticles = () => {
       particles.length = 0;
-      for (let i = 0; i < particleCount; i++) {
+      const count = getParticleCount(width);
+      for (let i = 0; i < count; i++) {
         particles.push({
           x: Math.random() * width,
           y: Math.random() * height,
@@ -66,7 +80,10 @@ export const AnimatedLuxuryWallpaper: React.FC<AnimatedLuxuryWallpaperProps> = (
       const parent = canvas.parentElement;
       width = parent ? parent.clientWidth : window.innerWidth;
       height = parent ? parent.clientHeight : window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      isMobile = width < 768;
+      // Adaptive DPR keeps visuals crisp while slashing GPU fill-rate on phones
+      const maxDpr = width < 640 ? 1.25 : width < 1024 ? 1.5 : 2;
+      dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
       canvas.width = Math.max(1, Math.floor(width * dpr));
       canvas.height = Math.max(1, Math.floor(height * dpr));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -74,14 +91,24 @@ export const AnimatedLuxuryWallpaper: React.FC<AnimatedLuxuryWallpaperProps> = (
     };
 
     const onPointerMove = (e: PointerEvent) => {
+      if (isCoarsePointer || e.pointerType === 'touch') return;
       pointerRef.current.tx = e.clientX;
       pointerRef.current.ty = e.clientY;
       pointerRef.current.active = true;
     };
 
+    const onVisibilityChange = () => {
+      isHidden = document.hidden;
+      if (!isHidden && !prefersReduced && !rafId) {
+        lastFrameTime = 0;
+        rafId = window.requestAnimationFrame(render);
+      }
+    };
+
     resize();
-    window.addEventListener('resize', resize);
+    window.addEventListener('resize', resize, { passive: true });
     window.addEventListener('pointermove', onPointerMove, { passive: true });
+    document.addEventListener('visibilitychange', onVisibilityChange);
 
     let time = 0;
 
@@ -99,7 +126,7 @@ export const AnimatedLuxuryWallpaper: React.FC<AnimatedLuxuryWallpaperProps> = (
       const baseY = height * baseYRatio;
       const t = time * speedMult;
       ctx.beginPath();
-      const step = Math.max(20, width / 46);
+      const step = isMobile ? Math.max(26, width / 22) : Math.max(20, width / 46);
       ctx.moveTo(-30, baseY);
       for (let x = -30; x <= width + 50; x += step) {
         const y =
@@ -138,7 +165,7 @@ export const AnimatedLuxuryWallpaper: React.FC<AnimatedLuxuryWallpaperProps> = (
       const baseY = height * baseYRatio;
       const t = time * speedMult;
       ctx.beginPath();
-      const step = Math.max(18, width / 54);
+      const step = isMobile ? Math.max(24, width / 24) : Math.max(18, width / 54);
       for (let x = -15; x <= width + 25; x += step) {
         const y =
           baseY +
@@ -168,8 +195,20 @@ export const AnimatedLuxuryWallpaper: React.FC<AnimatedLuxuryWallpaperProps> = (
       ctx.restore();
     };
 
-    const render = () => {
-      time += prefersReduced ? 0 : 0.022;
+    const render = (now = 0) => {
+      if (isHidden) {
+        rafId = 0;
+        return;
+      }
+
+      // Gently cap to ~30fps on phones (< 768px) to save battery while staying fluid
+      if (!prefersReduced && isMobile && lastFrameTime && now - lastFrameTime < 32) {
+        rafId = window.requestAnimationFrame(render);
+        return;
+      }
+      lastFrameTime = now;
+
+      time += prefersReduced ? 0 : isMobile ? 0.032 : 0.022;
 
       // Smooth pointer aura easing
       const pRef = pointerRef.current;
@@ -274,8 +313,8 @@ export const AnimatedLuxuryWallpaper: React.FC<AnimatedLuxuryWallpaperProps> = (
         ctx.fillRect(0, 0, width, height);
       }
 
-      // Interactive champagne cursor halo
-      if (pRef.active && !prefersReduced) {
+      // Interactive champagne cursor halo (desktop/fine pointer only)
+      if (!isCoarsePointer && pRef.active && !prefersReduced) {
         const cursorAura = ctx.createRadialGradient(pRef.x, pRef.y, 0, pRef.x, pRef.y, 240);
         cursorAura.addColorStop(
           0,
@@ -341,6 +380,7 @@ export const AnimatedLuxuryWallpaper: React.FC<AnimatedLuxuryWallpaperProps> = (
     return () => {
       window.removeEventListener('resize', resize);
       window.removeEventListener('pointermove', onPointerMove);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
       if (rafId) window.cancelAnimationFrame(rafId);
     };
   }, [theme, intensity]);

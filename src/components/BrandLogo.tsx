@@ -15,13 +15,17 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
   const sloganColor = variant === 'light' ? 'text-[#E7DAC4]/80' : 'text-[#4D4438]';
 
   const content = (
-    <span className="inline-flex items-center gap-2.5 shrink-0 select-none">
+    <span className="inline-flex items-center gap-1.5 sm:gap-2.5 shrink-0 select-none">
       {/* Sophisticated Crowned M Monogram */}
       <svg
         viewBox="0 0 64 64"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
-        className={compact ? 'h-9 w-9 shrink-0' : 'h-11 w-11 shrink-0'}
+        className={
+          compact
+            ? 'h-8 w-8 sm:h-9 sm:w-9 shrink-0'
+            : 'h-8 w-8 sm:h-10 sm:w-10 lg:h-11 lg:w-11 shrink-0'
+        }
         aria-hidden="true"
       >
         <defs>
@@ -58,11 +62,13 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
       {!compact && (
         <span className="flex flex-col leading-none text-left">
           <span
-            className={`font-display text-[26px] font-semibold tracking-tight leading-none ${textColor}`}
+            className={`font-display text-[20px] sm:text-[24px] lg:text-[26px] font-semibold tracking-tight leading-none ${textColor}`}
           >
             Muié
           </span>
-          <span className={`text-[10.5px] font-medium tracking-[0.06em] mt-1 ${sloganColor}`}>
+          <span
+            className={`text-[9px] sm:text-[10.5px] font-medium tracking-[0.05em] sm:tracking-[0.06em] mt-0.5 sm:mt-1 whitespace-nowrap ${sloganColor}`}
+          >
             Moda que inspira.
           </span>
         </span>

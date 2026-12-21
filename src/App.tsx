@@ -432,7 +432,7 @@ export default function App() {
 
   return (
     <ErrorBoundary>
-      <div className="relative min-h-screen flex flex-col bg-[#F8F2E7] text-[#0A0908]">
+      <div className="relative min-h-[100dvh] flex flex-col bg-[#F8F2E7] text-[#0A0908]">
         {/* Living Animated Champagne-Silk & Gold-Dust Wallpaper behind the entire storefront */}
         <AnimatedLuxuryWallpaper
           theme="ivory"
@@ -444,9 +444,9 @@ export default function App() {
         {showWelcome && <WelcomeSplash onEnter={() => setShowWelcome(false)} />}
 
         {/* HEADER — Exact MUIÉ Obsidian & Champagne Identity */}
-        <header className="sticky top-0 z-40 bg-[#0A0908] text-[#FBF8F3] shadow-[0_6px_28px_rgba(0,0,0,0.32)]">
+        <header className="sticky top-0 z-40 bg-[#0A0908] text-[#FBF8F3] shadow-[0_6px_28px_rgba(0,0,0,0.32)] pt-safe">
           {/* Primary Row */}
-          <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8 h-20">
+          <div className="muie-container flex items-center justify-between gap-2 sm:gap-4 h-16 sm:h-[74px] lg:h-20">
             {/* Brand Logo */}
             <BrandLogo
               variant="light"
@@ -456,10 +456,10 @@ export default function App() {
               }}
             />
 
-            {/* Search Bar (Desktop) */}
+            {/* Search Bar (Tablet & Desktop) */}
             <form
               onSubmit={handleSearchSubmit}
-              className="hidden md:flex flex-1 max-w-xl items-center relative"
+              className="hidden md:flex flex-1 max-w-xl items-center relative mx-2 lg:mx-4"
             >
               <Search className="pointer-events-none absolute left-4 h-4 w-4 text-[#C9BDA6]" />
               <input
@@ -471,8 +471,8 @@ export default function App() {
               />
             </form>
 
-            {/* Right Icons: Account, Favorites, Bag */}
-            <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            {/* Right Icons: Admin, Account, Favorites, Bag, Mobile Menu */}
+            <div className="flex items-center gap-0.5 min-[380px]:gap-1 sm:gap-2 lg:gap-3 shrink-0">
               <button
                 type="button"
                 onClick={() => {
@@ -482,10 +482,11 @@ export default function App() {
                     setAdminLoginOpen(true);
                   }
                 }}
-                className="hidden lg:inline-flex items-center gap-1.5 rounded-full border border-[#D4AE6A]/45 px-3 py-1.5 text-xs font-semibold text-[#EBD09B] hover:bg-[#D4AE6A]/15 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                aria-label="Área Administrativa"
+                className="hidden md:inline-flex h-10 lg:h-auto items-center justify-center gap-1.5 rounded-full border border-[#D4AE6A]/45 px-2.5 lg:px-3 lg:py-1.5 text-xs font-semibold text-[#EBD09B] hover:bg-[#D4AE6A]/15 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
-                <Shield className="h-3.5 w-3.5" />
-                <span>Admin</span>
+                <Shield className="h-3.5 w-3.5 shrink-0" />
+                <span className="hidden lg:inline">Admin</span>
               </button>
 
               <button
@@ -494,7 +495,7 @@ export default function App() {
                   setAccountInitialTab('perfil');
                   setRoute('account');
                 }}
-                className="relative flex h-10 w-10 items-center justify-center rounded-full text-[#FBF8F3] hover:bg-white/10 hover:text-[#EBD09B] transition-colors cursor-pointer"
+                className="relative flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full text-[#FBF8F3] hover:bg-white/10 hover:text-[#EBD09B] transition-colors cursor-pointer"
                 aria-label="A minha conta"
               >
                 {user?.photoURL ? (
@@ -505,7 +506,7 @@ export default function App() {
                     className="h-7 w-7 rounded-full object-cover ring-1 ring-[#D4AE6A]"
                   />
                 ) : (
-                  <UserIcon className="h-5 w-5" />
+                  <UserIcon className="h-[18px] w-[18px] sm:h-5 sm:w-5" />
                 )}
               </button>
 
@@ -515,10 +516,10 @@ export default function App() {
                   setAccountInitialTab('favoritos');
                   setRoute('account');
                 }}
-                className="relative flex h-10 w-10 items-center justify-center rounded-full text-[#FBF8F3] hover:bg-white/10 hover:text-[#EBD09B] transition-colors cursor-pointer"
+                className="relative flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full text-[#FBF8F3] hover:bg-white/10 hover:text-[#EBD09B] transition-colors cursor-pointer"
                 aria-label="Favoritos"
               >
-                <Heart className="h-5 w-5" />
+                <Heart className="h-[18px] w-[18px] sm:h-5 sm:w-5" />
                 {favoriteIds.size > 0 && (
                   <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-[#D4AE6A]" />
                 )}
@@ -527,11 +528,11 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setCartOpen(true)}
-                className="relative flex h-10 w-10 items-center justify-center rounded-full text-[#FBF8F3] hover:bg-white/10 hover:text-[#EBD09B] transition-colors cursor-pointer"
+                className="relative flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full text-[#FBF8F3] hover:bg-white/10 hover:text-[#EBD09B] transition-colors cursor-pointer"
                 aria-label="Abrir carrinho"
               >
-                <ShoppingCart className="h-5 w-5" />
-                <span className="absolute -top-0.5 -right-0.5 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#B5312A] px-1 text-[10px] font-bold text-white tabular-nums">
+                <ShoppingCart className="h-[18px] w-[18px] sm:h-5 sm:w-5" />
+                <span className="absolute -top-0.5 -right-0.5 flex h-4.5 min-w-[18px] sm:h-5 sm:min-w-[20px] items-center justify-center rounded-full bg-[#B5312A] px-1 text-[10px] font-bold text-white tabular-nums">
                   {totalCartCount}
                 </span>
               </button>
@@ -539,7 +540,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen((v) => !v)}
-                className="flex md:hidden h-10 w-10 items-center justify-center rounded-full text-[#FBF8F3] hover:bg-white/10 cursor-pointer"
+                className="flex md:hidden h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full text-[#FBF8F3] hover:bg-white/10 cursor-pointer"
                 aria-label="Menu"
               >
                 {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -547,12 +548,12 @@ export default function App() {
             </div>
           </div>
 
-          {/* Sub-Navigation Bar (Desktop) */}
+          {/* Sub-Navigation Bar (Tablet & Desktop) */}
           <nav
             aria-label="Navegação principal"
             className="hidden md:block border-t border-white/10 bg-[#12100D]"
           >
-            <div className="mx-auto flex max-w-7xl items-center justify-center gap-2 lg:gap-4 px-6 h-12 text-[13.5px]">
+            <div className="muie-container flex items-center justify-center gap-1 lg:gap-4 h-12 text-[13px] lg:text-[13.5px] overflow-x-auto muie-no-scrollbar">
               <button
                 type="button"
                 onClick={() => setRoute('home')}
@@ -649,15 +650,15 @@ export default function App() {
 
           {/* Mobile Search + Menu */}
           {mobileMenuOpen && (
-            <div className="md:hidden border-t border-white/10 bg-[#12100D] px-4 py-4 space-y-4">
+            <div className="md:hidden border-t border-white/10 bg-[#12100D] px-4 py-4 space-y-4 max-h-[calc(100dvh-4rem)] overflow-y-auto muie-scrollbar">
               <form onSubmit={handleSearchSubmit} className="relative">
-                <Search className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-[#C9BDA6]" />
+                <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#C9BDA6]" />
                 <input
                   type="search"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Pesquisar roupas..."
-                  className="w-full rounded-full bg-[#1F1B16] border border-[#2F2A22] py-2.5 pl-10 pr-4 text-sm text-[#FBF8F3] focus:border-[#D4AE6A] focus:outline-none"
+                  className="min-h-[44px] w-full rounded-full bg-[#1F1B16] border border-[#2F2A22] py-2.5 pl-10 pr-4 text-base text-[#FBF8F3] placeholder:text-[#9C907D] focus:border-[#D4AE6A] focus:outline-none"
                 />
               </form>
               <div className="grid grid-cols-2 gap-2 text-sm">
@@ -667,28 +668,28 @@ export default function App() {
                     setRoute('home');
                     setMobileMenuOpen(false);
                   }}
-                  className="rounded-lg bg-white/5 px-3 py-2 text-left text-[#EBD09B]"
+                  className="min-h-[44px] rounded-xl bg-white/5 px-3.5 py-2.5 text-left font-medium text-[#EBD09B] cursor-pointer"
                 >
                   Início
                 </button>
                 <button
                   type="button"
                   onClick={() => openCatalog({ category: 'all' })}
-                  className="rounded-lg bg-white/5 px-3 py-2 text-left text-[#E7DAC4]"
+                  className="min-h-[44px] rounded-xl bg-white/5 px-3.5 py-2.5 text-left text-[#E7DAC4] cursor-pointer"
                 >
                   Categorias
                 </button>
                 <button
                   type="button"
                   onClick={() => openCatalog({ isNew: true })}
-                  className="rounded-lg bg-white/5 px-3 py-2 text-left text-[#E7DAC4]"
+                  className="min-h-[44px] rounded-xl bg-white/5 px-3.5 py-2.5 text-left text-[#E7DAC4] cursor-pointer"
                 >
                   Novidades
                 </button>
                 <button
                   type="button"
                   onClick={() => openCatalog({ onSale: true })}
-                  className="rounded-lg bg-white/5 px-3 py-2 text-left text-[#E7DAC4]"
+                  className="min-h-[44px] rounded-xl bg-white/5 px-3.5 py-2.5 text-left text-[#E7DAC4] cursor-pointer"
                 >
                   Promoções
                 </button>
@@ -698,7 +699,7 @@ export default function App() {
                     setInfoModal('sobre');
                     setMobileMenuOpen(false);
                   }}
-                  className="rounded-lg bg-white/5 px-3 py-2 text-left text-[#E7DAC4]"
+                  className="min-h-[44px] rounded-xl bg-white/5 px-3.5 py-2.5 text-left text-[#E7DAC4] cursor-pointer"
                 >
                   Sobre Nós
                 </button>
@@ -708,7 +709,7 @@ export default function App() {
                     setInfoModal('contacto');
                     setMobileMenuOpen(false);
                   }}
-                  className="rounded-lg bg-white/5 px-3 py-2 text-left text-[#E7DAC4]"
+                  className="min-h-[44px] rounded-xl bg-white/5 px-3.5 py-2.5 text-left text-[#E7DAC4] cursor-pointer"
                 >
                   Contacto
                 </button>
@@ -722,7 +723,7 @@ export default function App() {
                       setAdminLoginOpen(true);
                     }
                   }}
-                  className="col-span-2 rounded-lg muie-add-btn px-3 py-2 text-center font-semibold text-[#0A0908] cursor-pointer"
+                  className="col-span-2 min-h-[46px] rounded-xl muie-add-btn px-3.5 py-2.5 text-center font-semibold text-[#0A0908] cursor-pointer"
                 >
                   {hasAdminAccess ? 'Painel Administrativo' : 'Área Admin (Login)'}
                 </button>
@@ -737,7 +738,7 @@ export default function App() {
             <>
               {/* HERO BANNER — Faithfully reproduces the reference layout with living motion */}
               <section className="relative overflow-hidden bg-[#EFE6D6]/70 border-b border-[#E7DAC4]/70">
-                <div className="relative mx-auto max-w-7xl min-h-[420px] sm:min-h-[490px] lg:min-h-[540px] flex items-center">
+                <div className="muie-hero-frame relative mx-auto max-w-[1600px] min-h-[380px] sm:min-h-[460px] lg:min-h-[540px] 2xl:min-h-[600px] flex items-center">
                   {/* Full-bleed campaign background */}
                   <AnimatePresence mode="wait">
                     <motion.div
@@ -751,32 +752,29 @@ export default function App() {
                       <img
                         src={currentHero.image}
                         alt={currentHero.title}
+                        loading={heroIndex === 0 ? 'eager' : 'lazy'}
+                        decoding="async"
+                        fetchPriority={heroIndex === 0 ? 'high' : 'auto'}
                         referrerPolicy="no-referrer"
                         className={`h-full w-full object-cover muie-hero-animate ${currentHero.position}`}
                       />
-                      {/* Measured left scrim for crisp serif contrast */}
-                      <div
-                        className="absolute inset-0"
-                        style={{
-                          background:
-                            'linear-gradient(90deg, rgba(247,240,228,0.96) 0%, rgba(247,240,228,0.88) 38%, rgba(247,240,228,0.32) 64%, rgba(10,9,8,0.06) 100%)',
-                        }}
-                      />
+                      {/* Mobile-first scrim for crisp serif contrast at every width */}
+                      <div className="muie-hero-scrim absolute inset-0" />
                     </motion.div>
                   </AnimatePresence>
 
                   {/* Left Campaign Typography */}
-                  <div className="relative z-10 px-6 sm:px-10 lg:px-14 py-12 max-w-xl">
-                    <p className="font-display text-2xl sm:text-3xl text-[#1A1612] tracking-tight">
+                  <div className="relative z-10 w-full max-w-xl px-5 sm:px-10 lg:px-14 py-9 sm:py-12">
+                    <p className="font-display muie-hero-kicker text-[#1A1612] tracking-tight">
                       {currentHero.kicker}
                     </p>
-                    <h1 className="font-display text-[68px] sm:text-[96px] lg:text-[112px] font-semibold leading-[0.9] tracking-tight text-[#0A0908] mt-1">
+                    <h1 className="font-display muie-hero-title font-semibold tracking-tight text-[#0A0908] mt-1">
                       {currentHero.title}
                     </h1>
                     {/* Signature champagne gold curved swoosh matching reference */}
                     <svg
                       viewBox="0 0 280 20"
-                      className="w-52 sm:w-72 mt-1 -ml-1"
+                      className="w-40 min-[380px]:w-52 sm:w-72 mt-1 -ml-1"
                       fill="none"
                       aria-hidden="true"
                     >
@@ -785,7 +783,7 @@ export default function App() {
                         fill="#D4AE6A"
                       />
                     </svg>
-                    <p className="mt-4 max-w-md text-[15px] sm:text-[17px] leading-relaxed text-[#2C241B] font-medium">
+                    <p className="mt-3 sm:mt-4 max-w-md muie-hero-subtitle leading-relaxed text-[#2C241B] font-medium">
                       {currentHero.subtitle}
                     </p>
                     <button
@@ -795,49 +793,53 @@ export default function App() {
                         else if (currentHero.action === 'sale') openCatalog({ onSale: true });
                         else openCatalog({ category: 'all' });
                       }}
-                      className="muie-shimmer-btn muie-gold-gradient muie-gold-gradient-hover mt-7 inline-flex items-center gap-3 rounded-full px-8 py-3.5 text-sm font-semibold text-[#0A0908] shadow-[0_10px_28px_rgba(201,155,78,0.42)] transition-all cursor-pointer"
+                      className="muie-shimmer-btn muie-gold-gradient muie-gold-gradient-hover mt-5 sm:mt-7 inline-flex min-h-[46px] items-center gap-2.5 sm:gap-3 rounded-full px-6 sm:px-8 py-3 sm:py-3.5 text-sm font-semibold text-[#0A0908] shadow-[0_10px_28px_rgba(201,155,78,0.42)] transition-all cursor-pointer whitespace-nowrap"
                     >
                       <span>{currentHero.cta}</span>
-                      <ArrowRight className="h-4 w-4" />
+                      <ArrowRight className="h-4 w-4 shrink-0" />
                     </button>
 
                     {/* Carousel Indicators */}
-                    <div className="mt-10 flex items-center gap-2.5">
+                    <div className="mt-7 sm:mt-10 flex items-center gap-2">
                       {HERO_SLIDES.map((_, idx) => (
                         <button
                           key={idx}
                           type="button"
                           onClick={() => setHeroIndex(idx)}
                           aria-label={`Ver destaque ${idx + 1}`}
-                          className={`h-2.5 rounded-full transition-all cursor-pointer ${
-                            idx === heroIndex
-                              ? 'w-7 bg-[#C99B4E]'
-                              : 'w-2.5 bg-[#0A0908]/25 hover:bg-[#0A0908]/45'
-                          }`}
-                        />
+                          className="flex h-7 items-center justify-center px-0.5 cursor-pointer"
+                        >
+                          <span
+                            className={`block h-2.5 rounded-full transition-all ${
+                              idx === heroIndex
+                                ? 'w-7 bg-[#C99B4E]'
+                                : 'w-2.5 bg-[#0A0908]/25 hover:bg-[#0A0908]/45'
+                            }`}
+                          />
+                        </button>
                       ))}
                     </div>
                   </div>
                 </div>
               </section>
 
-              {/* 9-CATEGORY STRIP — Exact ivory tile showcase */}
-              <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-8 pb-4">
-                <div className="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-9 gap-3">
+              {/* 9-CATEGORY STRIP — Snap carousel on narrow phones, full ivory grid on tablets/desktops */}
+              <section className="muie-container pt-6 sm:pt-8 pb-3 sm:pb-4">
+                <div className="flex overflow-x-auto snap-x snap-mandatory gap-2.5 pb-1 -mx-4 px-4 muie-no-scrollbar sm:mx-0 sm:px-0 sm:pb-0 sm:grid sm:grid-cols-5 lg:grid-cols-9 sm:gap-3">
                   {CATEGORIES.map((cat) => (
                     <button
                       key={cat.slug}
                       type="button"
                       onClick={() => openCatalog({ category: cat.slug })}
-                      className="group muie-glass-card flex flex-col items-center rounded-2xl border border-[#DFCCA8]/85 p-2.5 shadow-[0_6px_18px_rgba(10,9,8,0.05)] transition-all duration-300 hover:-translate-y-1 hover:border-[#D4AE6A] hover:shadow-[0_14px_28px_rgba(184,139,62,0.22)] cursor-pointer"
+                      className="group muie-glass-card shrink-0 w-[92px] min-[390px]:w-[96px] snap-start sm:w-auto flex flex-col items-center rounded-2xl border border-[#DFCCA8]/85 p-2 sm:p-2.5 shadow-[0_6px_18px_rgba(10,9,8,0.05)] transition-all duration-300 hover:-translate-y-1 hover:border-[#D4AE6A] hover:shadow-[0_14px_28px_rgba(184,139,62,0.22)] cursor-pointer"
                     >
-                      <div className="flex h-16 w-full items-center justify-center rounded-xl bg-[#F4ECE0]/70 transition-colors group-hover:bg-[#EBDDBB]/65">
+                      <div className="flex h-14 sm:h-16 w-full items-center justify-center rounded-xl bg-[#F4ECE0]/70 transition-colors group-hover:bg-[#EBDDBB]/65">
                         <CategoryArt
                           slug={cat.slug}
-                          className="h-12 w-12 transition-transform duration-300 group-hover:scale-110"
+                          className="h-11 w-11 sm:h-12 sm:w-12 transition-transform duration-300 group-hover:scale-110"
                         />
                       </div>
-                      <span className="mt-2 text-xs font-medium text-[#1E1A15] whitespace-nowrap">
+                      <span className="mt-1.5 sm:mt-2 text-[11px] sm:text-xs font-medium text-[#1E1A15] whitespace-nowrap">
                         {cat.label}
                       </span>
                     </button>
@@ -845,26 +847,26 @@ export default function App() {
                 </div>
               </section>
 
-              {/* PRODUTOS EM DESTAQUE — Exact 4-column luxury row */}
-              <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-10">
-                <div className="flex items-end justify-between gap-4 mb-6">
-                  <div className="flex items-center gap-3">
-                    <span className="h-7 w-1 rounded-full muie-gold-gradient" aria-hidden="true" />
-                    <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#0A0908]">
+              {/* PRODUTOS EM DESTAQUE — Balanced 1 / 2 / 4 column luxury grid */}
+              <section className="muie-container py-7 sm:py-10">
+                <div className="flex items-end justify-between gap-3 mb-5 sm:mb-6">
+                  <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                    <span className="h-6 sm:h-7 w-1 shrink-0 rounded-full muie-gold-gradient" aria-hidden="true" />
+                    <h2 className="font-display text-[clamp(1.35rem,3vw,1.95rem)] font-semibold text-[#0A0908] leading-tight">
                       Produtos em Destaque
                     </h2>
                   </div>
                   <button
                     type="button"
                     onClick={() => openCatalog({ category: 'all' })}
-                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0A0908] hover:text-[#9C732F] transition-colors whitespace-nowrap cursor-pointer"
+                    className="inline-flex min-h-[36px] shrink-0 items-center gap-1 sm:gap-1.5 text-xs sm:text-sm font-semibold text-[#0A0908] hover:text-[#9C732F] transition-colors whitespace-nowrap cursor-pointer"
                   >
                     <span>Ver todos</span>
-                    <ArrowRight className="h-4 w-4" />
+                    <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                   </button>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6">
+                <div className="grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 lg:gap-6">
                   {featuredProducts.map((product) => (
                     <ProductCard
                       key={product.id}
@@ -879,17 +881,17 @@ export default function App() {
               </section>
 
               {/* THREE SIGNATURE TRUST CARDS — Alternating Obsidian / Cream / Obsidian */}
-              <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pb-14 pt-2">
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+              <section className="muie-container pb-10 sm:pb-14 pt-1 sm:pt-2">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4 lg:gap-5">
                   <button
                     type="button"
                     onClick={() => setInfoModal('sobre')}
-                    className="group flex items-center justify-between rounded-2xl bg-[#0A0908] px-6 py-5 text-left text-[#FBF8F3] shadow-[0_10px_28px_rgba(10,9,8,0.16)] transition-transform hover:-translate-y-0.5 cursor-pointer"
+                    className="group flex items-center justify-between gap-3 rounded-2xl bg-[#0A0908] px-4 sm:px-6 py-4 sm:py-5 text-left text-[#FBF8F3] shadow-[0_10px_28px_rgba(10,9,8,0.16)] transition-transform hover:-translate-y-0.5 cursor-pointer"
                   >
-                    <div className="flex items-center gap-4">
-                      <Truck className="h-9 w-9 text-[#D4AE6A] shrink-0" />
-                      <div>
-                        <p className="font-display text-lg font-semibold leading-tight">
+                    <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+                      <Truck className="h-8 w-8 sm:h-9 sm:w-9 text-[#D4AE6A] shrink-0" />
+                      <div className="min-w-0">
+                        <p className="font-display text-base sm:text-lg font-semibold leading-tight">
                           Entrega Rápida
                         </p>
                         <p className="text-xs text-[#E7DAC4]/80 mt-0.5">
@@ -897,18 +899,18 @@ export default function App() {
                         </p>
                       </div>
                     </div>
-                    <ArrowRight className="h-5 w-5 text-[#D4AE6A] transition-transform group-hover:translate-x-1" />
+                    <ArrowRight className="h-5 w-5 shrink-0 text-[#D4AE6A] transition-transform group-hover:translate-x-1" />
                   </button>
 
                   <button
                     type="button"
                     onClick={() => openCatalog({ category: 'all' })}
-                    className="group muie-glass-card flex items-center justify-between rounded-2xl border border-[#D9C08F]/85 px-6 py-5 text-left text-[#0A0908] shadow-[0_10px_26px_rgba(184,139,62,0.14)] transition-all hover:-translate-y-1 hover:border-[#D4AE6A] cursor-pointer"
+                    className="group muie-glass-card flex items-center justify-between gap-3 rounded-2xl border border-[#D9C08F]/85 px-4 sm:px-6 py-4 sm:py-5 text-left text-[#0A0908] shadow-[0_10px_26px_rgba(184,139,62,0.14)] transition-all hover:-translate-y-1 hover:border-[#D4AE6A] cursor-pointer"
                   >
-                    <div className="flex items-center gap-4">
-                      <ShieldCheck className="h-9 w-9 text-[#0A0908] shrink-0" />
-                      <div>
-                        <p className="font-display text-lg font-semibold leading-tight">
+                    <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+                      <ShieldCheck className="h-8 w-8 sm:h-9 sm:w-9 text-[#0A0908] shrink-0" />
+                      <div className="min-w-0">
+                        <p className="font-display text-base sm:text-lg font-semibold leading-tight">
                           Compra Segura
                         </p>
                         <p className="text-xs text-[#4D4438] mt-0.5">
@@ -916,18 +918,18 @@ export default function App() {
                         </p>
                       </div>
                     </div>
-                    <ArrowRight className="h-5 w-5 text-[#0A0908] transition-transform group-hover:translate-x-1" />
+                    <ArrowRight className="h-5 w-5 shrink-0 text-[#0A0908] transition-transform group-hover:translate-x-1" />
                   </button>
 
                   <button
                     type="button"
                     onClick={() => setInfoModal('contacto')}
-                    className="group flex items-center justify-between rounded-2xl bg-[#0A0908] px-6 py-5 text-left text-[#FBF8F3] shadow-[0_10px_28px_rgba(10,9,8,0.16)] transition-transform hover:-translate-y-0.5 cursor-pointer"
+                    className="group flex items-center justify-between gap-3 rounded-2xl bg-[#0A0908] px-4 sm:px-6 py-4 sm:py-5 text-left text-[#FBF8F3] shadow-[0_10px_28px_rgba(10,9,8,0.16)] transition-transform hover:-translate-y-0.5 cursor-pointer"
                   >
-                    <div className="flex items-center gap-4">
-                      <Headphones className="h-9 w-9 text-[#D4AE6A] shrink-0" />
-                      <div>
-                        <p className="font-display text-lg font-semibold leading-tight">
+                    <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+                      <Headphones className="h-8 w-8 sm:h-9 sm:w-9 text-[#D4AE6A] shrink-0" />
+                      <div className="min-w-0">
+                        <p className="font-display text-base sm:text-lg font-semibold leading-tight">
                           Suporte 24/7
                         </p>
                         <p className="text-xs text-[#E7DAC4]/80 mt-0.5">
@@ -935,7 +937,7 @@ export default function App() {
                         </p>
                       </div>
                     </div>
-                    <ArrowRight className="h-5 w-5 text-[#D4AE6A] transition-transform group-hover:translate-x-1" />
+                    <ArrowRight className="h-5 w-5 shrink-0 text-[#D4AE6A] transition-transform group-hover:translate-x-1" />
                   </button>
                 </div>
               </section>
@@ -1047,9 +1049,9 @@ export default function App() {
         </main>
 
         {/* LUXURY BLACK FOOTER */}
-        <footer className="relative z-10 bg-[#0A0908] text-[#FBF8F3] pt-12 pb-6 border-t border-[#D4AE6A]/20">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.2fr_0.85fr_0.95fr_0.75fr_1.25fr] gap-8 pb-10 border-b border-white/10">
+        <footer className="relative z-10 bg-[#0A0908] text-[#FBF8F3] pt-10 sm:pt-12 pb-[max(1.5rem,env(safe-area-inset-bottom))] border-t border-[#D4AE6A]/20">
+          <div className="muie-container">
+            <div className="grid grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-[1.2fr_0.85fr_0.95fr_0.75fr_1.25fr] gap-7 sm:gap-8 pb-8 sm:pb-10 border-b border-white/10">
               <div>
                 <BrandLogo variant="light" />
                 <p className="mt-3 text-xs leading-relaxed text-[#C9BDA6]/80 max-w-xs">
@@ -1150,12 +1152,12 @@ export default function App() {
                     value={newsletterEmail}
                     onChange={(e) => setNewsletterEmail(e.target.value)}
                     placeholder="Seu e-mail"
-                    className="flex-1 bg-transparent px-3.5 py-2.5 text-xs text-[#0A0908] placeholder:text-[#7A6E5C] focus:outline-none min-w-0"
+                    className="min-h-[44px] flex-1 bg-transparent px-3.5 py-2.5 text-base sm:text-xs text-[#0A0908] placeholder:text-[#7A6E5C] focus:outline-none min-w-0"
                   />
                   <button
                     type="submit"
                     aria-label="Subscrever novidades"
-                    className="muie-gold-gradient px-3.5 text-[#0A0908] hover:opacity-90 cursor-pointer"
+                    className="muie-gold-gradient min-w-[44px] px-3.5 text-[#0A0908] hover:opacity-90 cursor-pointer flex items-center justify-center shrink-0"
                   >
                     <ArrowRight className="h-4 w-4" />
                   </button>
@@ -1166,7 +1168,7 @@ export default function App() {
               </div>
             </div>
 
-            <div className="pt-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#C9BDA6]/75">
+            <div className="pt-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left text-xs text-[#C9BDA6]/75">
               <p>© 2026 Muié. Todos os direitos reservados.</p>
               <p className="font-editorial italic text-base text-[#D4AE6A] inline-flex items-center gap-1.5">
                 Sempre consigo
@@ -1212,7 +1214,7 @@ export default function App() {
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 16 }}
-              className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 rounded-full bg-[#0A0908] border border-[#D4AE6A]/40 px-5 py-2.5 text-xs font-medium text-[#EBD09B] shadow-2xl whitespace-nowrap"
+              className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-50 max-w-[calc(100vw-2rem)] rounded-full bg-[#0A0908] border border-[#D4AE6A]/40 px-5 py-2.5 text-center text-xs font-medium text-[#EBD09B] shadow-2xl"
             >
               {toast}
             </motion.div>

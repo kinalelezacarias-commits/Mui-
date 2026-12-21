@@ -65,12 +65,12 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
         {/* Single subtle discount mark */}
         {hasDiscount && (
-          <span className="pointer-events-none absolute top-3 left-3 rounded-full bg-[#0A0908] px-2.5 py-1 text-[11px] font-semibold tracking-tight text-[#EBD09B] tabular-nums shadow-md">
+          <span className="pointer-events-none absolute top-2.5 left-2.5 sm:top-3 sm:left-3 rounded-full bg-[#0A0908] px-2 sm:px-2.5 py-0.5 sm:py-1 text-[10px] sm:text-[11px] font-semibold tracking-tight text-[#EBD09B] tabular-nums shadow-md">
             -{product.discountPercent}%
           </span>
         )}
         {!hasDiscount && product.isNew && (
-          <span className="pointer-events-none absolute top-3 left-3 rounded-full bg-[#0A0908]/88 px-2.5 py-1 text-[11px] font-medium text-[#FBF8F3] shadow-md">
+          <span className="pointer-events-none absolute top-2.5 left-2.5 sm:top-3 sm:left-3 rounded-full bg-[#0A0908]/88 px-2 sm:px-2.5 py-0.5 sm:py-1 text-[10px] sm:text-[11px] font-medium text-[#FBF8F3] shadow-md">
             Novo
           </span>
         )}
@@ -84,10 +84,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             e.stopPropagation();
             onToggleFavorite(product);
           }}
-          className={`absolute top-3 right-3 flex h-9 w-9 items-center justify-center rounded-full backdrop-blur-sm transition-colors cursor-pointer shadow-sm ${
+          className={`absolute top-2 right-2 sm:top-3 sm:right-3 flex h-9 w-9 sm:h-9 sm:w-9 items-center justify-center rounded-full backdrop-blur-sm transition-colors cursor-pointer shadow-sm ${
             isFavorite
               ? 'bg-[#0A0908] text-[#EBD09B]'
-              : 'bg-[#FBF8F3]/88 text-[#0A0908] hover:bg-[#0A0908] hover:text-[#EBD09B]'
+              : 'bg-[#FBF8F3]/90 text-[#0A0908] hover:bg-[#0A0908] hover:text-[#EBD09B]'
           }`}
           aria-label={
             isFavorite
@@ -100,30 +100,30 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       </div>
 
       {/* Product copy */}
-      <div className="flex flex-1 flex-col p-4">
+      <div className="flex flex-1 flex-col p-3 sm:p-4 min-w-0">
         <button
           type="button"
           onClick={() => onOpenProduct(product)}
-          className="text-left focus:outline-none cursor-pointer"
+          className="text-left focus:outline-none cursor-pointer min-w-0"
         >
-          <h3 className="text-[15px] font-semibold leading-snug text-[#0A0908] line-clamp-1 group-hover:text-[#9C732F] transition-colors">
+          <h3 className="text-[13.5px] sm:text-[15px] font-semibold leading-snug text-[#0A0908] line-clamp-2 sm:line-clamp-1 group-hover:text-[#9C732F] transition-colors">
             {product.title}
           </h3>
         </button>
 
-        <div className="mt-1.5 flex items-baseline gap-2.5 tabular-nums">
-          <span className="text-[16px] font-bold text-[#0A0908]">
+        <div className="mt-1.5 flex flex-wrap items-baseline gap-x-2 gap-y-0.5 tabular-nums min-w-0">
+          <span className="text-[14.5px] sm:text-[16px] font-bold text-[#0A0908]">
             {formatKz(product.priceKz)}
           </span>
           {hasDiscount && product.originalPriceKz && product.originalPriceKz > product.priceKz && (
-            <span className="text-[13px] text-[#7A6E5C] line-through">
+            <span className="text-[11.5px] sm:text-[13px] text-[#7A6E5C] line-through">
               {formatKz(product.originalPriceKz)}
             </span>
           )}
         </div>
 
         {/* Luxury Liquid-Gold Animated "Adicionar" Button with Golden Sparkle Burst */}
-        <div className="relative mt-4">
+        <div className="relative mt-auto pt-3 sm:pt-4">
           <AnimatePresence>
             {justAdded && (
               <div
@@ -152,7 +152,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             type="button"
             onClick={handleAddClick}
             disabled={product.stock <= 0}
-            className={`relative z-10 inline-flex w-full items-center justify-center gap-2 rounded-xl py-2.5 px-4 text-sm font-semibold cursor-pointer whitespace-nowrap ${
+            className={`relative z-10 inline-flex min-h-[42px] w-full items-center justify-center gap-1.5 sm:gap-2 rounded-xl py-2.5 px-2.5 sm:px-4 text-[13px] sm:text-sm font-semibold cursor-pointer whitespace-nowrap ${
               product.stock <= 0
                 ? 'bg-[#E3D8C6] text-[#7A6E5C] cursor-not-allowed'
                 : justAdded
@@ -168,9 +168,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                   animate={{ scale: 1, opacity: 1 }}
                   exit={{ scale: 0.85, opacity: 0 }}
                   transition={{ duration: 0.2 }}
-                  className="inline-flex items-center gap-2"
+                  className="inline-flex items-center gap-1.5 sm:gap-2"
                 >
-                  <Check className="h-4 w-4 text-[#EBD09B]" />
+                  <Check className="h-4 w-4 text-[#EBD09B] shrink-0" />
                   <span>Adicionado!</span>
                 </motion.span>
               ) : (
@@ -180,9 +180,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                   animate={{ scale: 1, opacity: 1 }}
                   exit={{ scale: 0.9, opacity: 0 }}
                   transition={{ duration: 0.18 }}
-                  className="inline-flex items-center gap-2"
+                  className="inline-flex items-center gap-1.5 sm:gap-2"
                 >
-                  <ShoppingCart className="h-4 w-4 shrink-0" />
+                  <ShoppingCart className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
                   <span>{product.stock <= 0 ? 'Esgotado' : 'Adicionar'}</span>
                 </motion.span>
               )}

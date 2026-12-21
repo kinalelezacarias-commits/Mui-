@@ -185,7 +185,7 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
                 key={size}
                 type="button"
                 onClick={() => onSelectSize(active ? '' : size)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
+                className={`min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
                   active
                     ? 'bg-[#0A0908] text-[#EBD09B] border-[#0A0908]'
                     : 'bg-[#FBF8F3] text-[#2C261E] border-[#DFD1B8] hover:border-[#B0873E]'
@@ -269,14 +269,14 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
   );
 
   return (
-    <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-10">
+    <section className="muie-container py-7 sm:py-10">
       {/* Header row */}
-      <div className="flex flex-col gap-4 border-b border-[#E7DAC4] pb-6 md:flex-row md:items-end md:justify-between">
-        <div>
-          <p className="text-xs font-medium tracking-[0.18em] text-[#9C732F] uppercase">
+      <div className="flex flex-col gap-4 border-b border-[#E7DAC4] pb-5 sm:pb-6 md:flex-row md:items-end md:justify-between">
+        <div className="min-w-0">
+          <p className="text-[11px] sm:text-xs font-medium tracking-[0.18em] text-[#9C732F] uppercase">
             Coleção MUIÉ Angola
           </p>
-          <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[#0A0908] mt-1">
+          <h1 className="font-display text-[clamp(1.75rem,4vw,2.5rem)] font-semibold text-[#0A0908] mt-1 leading-tight">
             {activeCategoryLabel}
           </h1>
           <p className="text-sm text-[#5C5040] mt-1 tabular-nums">
@@ -286,13 +286,13 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 sm:gap-3 w-full md:w-auto">
           <button
             type="button"
             onClick={() => setMobileFiltersOpen(true)}
-            className="inline-flex lg:hidden items-center gap-2 rounded-lg border border-[#D4C3A3] bg-[#FBF8F3] px-4 py-2 text-sm font-medium text-[#0A0908] cursor-pointer"
+            className="inline-flex lg:hidden min-h-[44px] flex-1 sm:flex-none items-center justify-center gap-2 rounded-lg border border-[#D4C3A3] bg-[#FBF8F3] px-4 py-2 text-sm font-medium text-[#0A0908] cursor-pointer whitespace-nowrap"
           >
-            <SlidersHorizontal className="h-4 w-4" />
+            <SlidersHorizontal className="h-4 w-4 shrink-0" />
             <span>Filtros</span>
           </button>
 
@@ -302,7 +302,7 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
               onSortChange(e.target.value as 'destaques' | 'menor' | 'maior' | 'novos')
             }
             aria-label="Ordenar produtos"
-            className="rounded-lg border border-[#D4C3A3] bg-[#FBF8F3] px-3.5 py-2 text-sm text-[#0A0908] focus:border-[#B0873E] focus:outline-none cursor-pointer"
+            className="min-h-[44px] flex-1 sm:flex-none min-w-[170px] rounded-lg border border-[#D4C3A3] bg-[#FBF8F3] px-3.5 py-2 text-base sm:text-sm text-[#0A0908] focus:border-[#B0873E] focus:outline-none cursor-pointer"
           >
             <option value="destaques">Ordenar: Destaques</option>
             <option value="novos">Ordenar: Novidades</option>
@@ -313,16 +313,16 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
       </div>
 
       {/* Main Layout */}
-      <div className="mt-8 grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-8 items-start">
+      <div className="mt-6 sm:mt-8 grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-6 lg:gap-8 items-start">
         {/* Desktop Filters */}
         <aside className="hidden lg:block sticky top-28 rounded-2xl bg-[#F3ECDF]/75 border border-[#E7DAC4] p-5">
           {filterPanelContent}
         </aside>
 
         {/* Product Grid */}
-        <div>
+        <div className="min-w-0">
           {filteredProducts.length === 0 ? (
-            <div className="rounded-2xl border border-[#E7DAC4] bg-[#F3ECDF]/60 px-6 py-16 text-center">
+            <div className="rounded-2xl border border-[#E7DAC4] bg-[#F3ECDF]/60 px-5 sm:px-6 py-14 sm:py-16 text-center">
               <p className="font-display text-xl text-[#0A0908]">
                 Nenhuma peça corresponde à sua pesquisa.
               </p>
@@ -336,14 +336,14 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
                     onSearchChange('');
                     onClearFilters();
                   }}
-                  className="muie-gold-gradient rounded-full px-6 py-2.5 text-sm font-semibold text-[#0A0908] cursor-pointer"
+                  className="muie-gold-gradient min-h-[44px] rounded-full px-6 py-2.5 text-sm font-semibold text-[#0A0908] cursor-pointer"
                 >
                   Ver toda a coleção
                 </button>
               </div>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 min-[360px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 2xl:grid-cols-4 gap-3 sm:gap-5 lg:gap-6">
               {filteredProducts.map((product) => (
                 <ProductCard
                   key={product.id}
@@ -366,7 +366,7 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
             className="fixed inset-0 bg-black/50 backdrop-blur-xs"
             onClick={() => setMobileFiltersOpen(false)}
           />
-          <div className="relative z-10 flex h-full w-80 max-w-[85vw] flex-col bg-[#FBF8F3] p-6 overflow-y-auto shadow-2xl">
+          <div className="relative z-10 flex h-[100dvh] w-80 max-w-[88vw] flex-col bg-[#FBF8F3] px-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] overflow-y-auto shadow-2xl muie-scrollbar">
             <div className="flex items-center justify-between pb-4 border-b border-[#E7DAC4] mb-5">
               <h2 className="font-display text-xl font-semibold text-[#0A0908]">
                 Filtrar Coleção
@@ -374,7 +374,7 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
               <button
                 type="button"
                 onClick={() => setMobileFiltersOpen(false)}
-                className="p-1.5 rounded-full hover:bg-[#EFE6D5] cursor-pointer"
+                className="flex h-10 w-10 items-center justify-center rounded-full hover:bg-[#EFE6D5] cursor-pointer"
                 aria-label="Fechar filtros"
               >
                 <X className="h-5 w-5" />

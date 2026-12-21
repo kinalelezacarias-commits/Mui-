@@ -16,11 +16,11 @@ export const BrandInfoModal: React.FC<BrandInfoModalProps> = ({ mode, onClose })
       role="dialog"
       aria-modal="true"
     >
-      <div className="relative w-full max-w-xl rounded-3xl bg-[#FBF8F3] border border-[#E7DAC4] p-7 sm:p-9 shadow-2xl">
+      <div className="relative w-full max-w-xl max-h-[90dvh] overflow-y-auto rounded-2xl sm:rounded-3xl bg-[#FBF8F3] border border-[#E7DAC4] p-5 sm:p-9 shadow-2xl muie-scrollbar">
         <button
           type="button"
           onClick={onClose}
-          className="absolute top-5 right-5 rounded-full p-1.5 text-[#5C5040] hover:bg-[#EFE6D5] cursor-pointer"
+          className="absolute top-4 right-4 sm:top-5 sm:right-5 flex h-9 w-9 items-center justify-center rounded-full text-[#5C5040] hover:bg-[#EFE6D5] cursor-pointer"
           aria-label="Fechar janela"
         >
           <X className="h-5 w-5" />

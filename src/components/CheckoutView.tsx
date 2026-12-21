@@ -165,8 +165,8 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
 
   if (confirmed) {
     return (
-      <section className="mx-auto max-w-2xl px-4 py-16 text-center">
-        <div className="rounded-3xl bg-[#F3ECDF] border border-[#E7DAC4] p-8 sm:p-12">
+      <section className="mx-auto max-w-2xl px-4 py-10 sm:py-16 text-center">
+        <div className="rounded-2xl sm:rounded-3xl bg-[#F3ECDF] border border-[#E7DAC4] p-5 sm:p-10 md:p-12">
           <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#0A0908] text-[#EBD09B] mb-5">
             <CheckCircle2 className="h-8 w-8" />
           </div>
@@ -180,17 +180,17 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
             O seu pedido <strong className="font-semibold text-[#0A0908]">{confirmed.orderNumber}</strong> foi registado com sucesso e está a ser preparado pela nossa equipa em Luanda.
           </p>
 
-          <div className="mt-6 rounded-2xl bg-[#FBF8F3] border border-[#E7DAC4] p-5 text-left space-y-2.5 text-sm">
-            <div className="flex justify-between">
+          <div className="mt-6 rounded-2xl bg-[#FBF8F3] border border-[#E7DAC4] p-4 sm:p-5 text-left space-y-2.5 text-sm">
+            <div className="flex flex-col sm:flex-row sm:justify-between gap-0.5 sm:gap-4">
               <span className="text-[#6B5D4A]">Método de Pagamento</span>
               <span className="font-semibold text-[#0A0908]">
                 {PAYMENT_METHOD_LABELS[confirmed.paymentMethod]}
               </span>
             </div>
             {confirmed.paymentMethod === 'referencia' && (
-              <div className="flex justify-between">
+              <div className="flex flex-col sm:flex-row sm:justify-between gap-0.5 sm:gap-4">
                 <span className="text-[#6B5D4A]">Referência Multicaixa</span>
-                <span className="font-semibold text-[#0A0908] tabular-nums">
+                <span className="font-semibold text-[#0A0908] tabular-nums break-words">
                   Entidade 00148 · {confirmed.paymentReference}
                 </span>
               </div>
@@ -216,22 +216,22 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
   }
 
   return (
-    <section className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-10">
+    <section className="muie-container py-7 sm:py-10">
       <button
         type="button"
         onClick={onBack}
-        className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-[#5C5040] hover:text-[#0A0908] cursor-pointer"
+        className="mb-5 sm:mb-6 inline-flex min-h-[40px] items-center gap-2 text-sm font-medium text-[#5C5040] hover:text-[#0A0908] cursor-pointer"
       >
         <ArrowLeft className="h-4 w-4" />
         <span>Continuar a comprar</span>
       </button>
 
-      <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[#0A0908] mb-8">
+      <h1 className="font-display text-[clamp(1.75rem,3.6vw,2.5rem)] font-semibold text-[#0A0908] mb-6 sm:mb-8 leading-tight">
         Finalizar Encomenda
       </h1>
 
       {!user && (
-        <div className="mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl bg-[#0A0908] text-[#FBF8F3] p-6">
+        <div className="mb-6 sm:mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl bg-[#0A0908] text-[#FBF8F3] p-5 sm:p-6">
           <div>
             <p className="font-display text-lg text-[#EBD09B]">
               Inicie sessão para concluir em segurança
@@ -250,8 +250,8 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-[1.25fr_0.9fr] gap-8 items-start">
-        <form onSubmit={handleSubmit} className="space-y-6 rounded-2xl bg-[#F3ECDF]/75 border border-[#E7DAC4] p-6 sm:p-8">
+      <div className="grid grid-cols-1 lg:grid-cols-[1.25fr_0.9fr] gap-6 lg:gap-8 items-start">
+        <form onSubmit={handleSubmit} className="space-y-5 sm:space-y-6 rounded-2xl bg-[#F3ECDF]/75 border border-[#E7DAC4] p-4 sm:p-6 md:p-8">
           <h2 className="font-display text-xl font-semibold text-[#0A0908]">
             Dados de Entrega em Angola
           </h2>
@@ -273,7 +273,7 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
                 value={customerName}
                 onChange={(e) => setCustomerName(e.target.value)}
                 placeholder="Ex: Ana Paula Ferreira"
-                className="mt-1.5 w-full rounded-xl border border-[#D4C3A3] bg-[#FBF8F3] px-4 py-2.5 text-sm text-[#0A0908] focus:border-[#B0873E] focus:outline-none"
+                className="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#D4C3A3] bg-[#FBF8F3] px-4 py-2.5 text-base sm:text-sm text-[#0A0908] focus:border-[#B0873E] focus:outline-none"
               />
             </label>
             <label className="block">
@@ -286,7 +286,7 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
                 value={customerPhone}
                 onChange={(e) => setCustomerPhone(e.target.value)}
                 placeholder="+244 923 000 000"
-                className="mt-1.5 w-full rounded-xl border border-[#D4C3A3] bg-[#FBF8F3] px-4 py-2.5 text-sm text-[#0A0908] focus:border-[#B0873E] focus:outline-none"
+                className="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#D4C3A3] bg-[#FBF8F3] px-4 py-2.5 text-base sm:text-sm text-[#0A0908] focus:border-[#B0873E] focus:outline-none"
               />
             </label>
           </div>
@@ -299,7 +299,7 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
               <select
                 value={province}
                 onChange={(e) => setProvince(e.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-[#D4C3A3] bg-[#FBF8F3] px-4 py-2.5 text-sm text-[#0A0908] focus:border-[#B0873E] focus:outline-none"
+                className="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#D4C3A3] bg-[#FBF8F3] px-4 py-2.5 text-base sm:text-sm text-[#0A0908] focus:border-[#B0873E] focus:outline-none"
               >
                 {ANGOLA_PROVINCES.map((p) => (
                   <option key={p} value={p}>
@@ -318,7 +318,7 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
                 value={municipality}
                 onChange={(e) => setMunicipality(e.target.value)}
                 placeholder="Ex: Talatona, Miramar, Maianga"
-                className="mt-1.5 w-full rounded-xl border border-[#D4C3A3] bg-[#FBF8F3] px-4 py-2.5 text-sm text-[#0A0908] focus:border-[#B0873E] focus:outline-none"
+                className="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#D4C3A3] bg-[#FBF8F3] px-4 py-2.5 text-base sm:text-sm text-[#0A0908] focus:border-[#B0873E] focus:outline-none"
               />
             </label>
           </div>
@@ -333,7 +333,7 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
               value={address}
               onChange={(e) => setAddress(e.target.value)}
               placeholder="Rua, condomínio, número da porta ou ponto de referência"
-              className="mt-1.5 w-full rounded-xl border border-[#D4C3A3] bg-[#FBF8F3] px-4 py-2.5 text-sm text-[#0A0908] focus:border-[#B0873E] focus:outline-none"
+              className="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#D4C3A3] bg-[#FBF8F3] px-4 py-2.5 text-base sm:text-sm text-[#0A0908] focus:border-[#B0873E] focus:outline-none"
             />
           </label>
 
@@ -351,7 +351,7 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
                     type="button"
                     disabled={disabled}
                     onClick={() => setPaymentMethod(method)}
-                    className={`rounded-xl border px-4 py-3 text-left text-sm transition-all cursor-pointer ${
+                    className={`min-h-[48px] rounded-xl border px-4 py-3 text-left text-sm transition-all cursor-pointer ${
                       disabled
                         ? 'opacity-45 cursor-not-allowed bg-[#EAE0CF] border-[#DFD1B8]'
                         : active
@@ -375,17 +375,17 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Horário preferencial de entrega ou nota especial..."
-              className="mt-1.5 w-full rounded-xl border border-[#D4C3A3] bg-[#FBF8F3] px-4 py-2.5 text-sm text-[#0A0908] focus:border-[#B0873E] focus:outline-none"
+              className="mt-1.5 w-full rounded-xl border border-[#D4C3A3] bg-[#FBF8F3] px-4 py-2.5 text-base sm:text-sm text-[#0A0908] focus:border-[#B0873E] focus:outline-none"
             />
           </label>
 
           <button
             type="submit"
             disabled={submitting || items.length === 0}
-            className="muie-gold-gradient muie-gold-gradient-hover w-full inline-flex items-center justify-center gap-2 rounded-xl py-3.5 text-sm font-semibold text-[#0A0908] shadow-[0_10px_24px_rgba(201,155,78,0.3)] cursor-pointer disabled:opacity-60"
+            className="muie-gold-gradient muie-gold-gradient-hover min-h-[48px] w-full inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3.5 text-sm font-semibold text-[#0A0908] shadow-[0_10px_24px_rgba(201,155,78,0.3)] cursor-pointer disabled:opacity-60"
           >
-            <Lock className="h-4 w-4" />
-            <span>
+            <Lock className="h-4 w-4 shrink-0" />
+            <span className="tabular-nums">
               {submitting ? 'A registar encomenda...' : `Confirmar Pedido · ${formatKz(totalKz)}`}
             </span>
           </button>

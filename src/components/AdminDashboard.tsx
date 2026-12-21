@@ -305,22 +305,22 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const hasLocalOnlyProducts = !adminToken && products.some((p) => p.isLocalFallback);
 
   return (
-    <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-10">
+    <section className="muie-container py-7 sm:py-10">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#E7DAC4]">
-        <div>
+        <div className="min-w-0">
           <button
             type="button"
             onClick={onBack}
-            className="mb-2 inline-flex items-center gap-1.5 text-xs font-medium text-[#6B5D4A] hover:text-[#0A0908] cursor-pointer"
+            className="mb-2 inline-flex min-h-[36px] items-center gap-1.5 text-xs font-medium text-[#6B5D4A] hover:text-[#0A0908] cursor-pointer"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>Voltar à Loja</span>
           </button>
-          <h1 className="font-display text-3xl font-semibold text-[#0A0908]">
+          <h1 className="font-display text-[clamp(1.6rem,3.5vw,2.1rem)] font-semibold text-[#0A0908] leading-tight">
             Área Administrativa MUIÉ
           </h1>
-          <p className="text-sm text-[#6B5D4A]">
+          <p className="text-sm text-[#6B5D4A] mt-1">
             Gestão completa de catálogo, stock, preços em Kwanza, clientes e encomendas de Angola.
           </p>
         </div>
@@ -331,7 +331,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               type="button"
               onClick={() => void handleSeedCatalog()}
               disabled={seeding}
-              className="inline-flex items-center gap-2 rounded-full border border-[#0A0908] bg-[#FBF8F3] px-4 py-2 text-xs font-semibold text-[#0A0908] hover:bg-[#0A0908] hover:text-[#EBD09B] transition-colors cursor-pointer disabled:opacity-50"
+              className="inline-flex min-h-[42px] items-center gap-2 rounded-full border border-[#0A0908] bg-[#FBF8F3] px-4 py-2 text-xs font-semibold text-[#0A0908] hover:bg-[#0A0908] hover:text-[#EBD09B] transition-colors cursor-pointer disabled:opacity-50"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${seeding ? 'animate-spin' : ''}`} />
               <span>{seeding ? 'A sincronizar...' : 'Sincronizar Firestore'}</span>
@@ -340,16 +340,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           <button
             type="button"
             onClick={openCreateForm}
-            className="muie-add-btn inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-semibold text-[#0A0908] cursor-pointer"
+            className="muie-add-btn inline-flex min-h-[42px] items-center gap-2 rounded-full px-5 py-2.5 text-xs font-semibold text-[#0A0908] cursor-pointer whitespace-nowrap"
           >
-            <Plus className="h-4 w-4" />
+            <Plus className="h-4 w-4 shrink-0" />
             <span>Novo Produto</span>
           </button>
           {adminToken && (
             <button
               type="button"
               onClick={onAdminLogout}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#D4C3A3] bg-[#FBF8F3] px-4 py-2 text-xs font-medium text-[#3E352A] hover:border-[#0A0908] cursor-pointer"
+              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full border border-[#D4C3A3] bg-[#FBF8F3] px-4 py-2 text-xs font-medium text-[#3E352A] hover:border-[#0A0908] cursor-pointer"
             >
               <LogOut className="h-3.5 w-3.5" />
               <span>Sair</span>
@@ -373,7 +373,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       )}
 
       {/* Navigation Tabs */}
-      <div className="mt-6 flex items-center gap-2 border-b border-[#E7DAC4] overflow-x-auto">
+      <div className="mt-6 flex items-center gap-1 sm:gap-2 border-b border-[#E7DAC4] overflow-x-auto muie-no-scrollbar">
         {(
           [
             { id: 'resumo', label: 'Resumo' },
@@ -386,7 +386,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             key={item.id}
             type="button"
             onClick={() => setTab(item.id)}
-            className={`px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap cursor-pointer ${
+            className={`min-h-[44px] px-3.5 sm:px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               tab === item.id
                 ? 'border-[#0A0908] text-[#0A0908]'
                 : 'border-transparent text-[#6B5D4A] hover:text-[#0A0908]'
@@ -398,10 +398,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       </div>
 
       {/* Content */}
-      <div className="mt-8">
+      <div className="mt-6 sm:mt-8">
         {tab === 'resumo' && (
-          <div className="space-y-8">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="space-y-6 sm:space-y-8">
+            <div className="grid grid-cols-1 min-[380px]:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
               {[
                 { label: 'Receita Confirmada', value: formatKz(totalRevenueKz), icon: ShoppingBag },
                 { label: 'Encomendas', value: String(orders.length), icon: Package },
@@ -448,71 +448,128 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         )}
 
         {tab === 'produtos' && (
-          <div className="muie-glass-card overflow-x-auto rounded-2xl border border-[#DFCCA8]">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-[#E7DAC4] bg-[#F3ECDF]/85 text-xs uppercase tracking-wider text-[#5C5040]">
-                <tr>
-                  <th className="px-4 py-3.5">Peça</th>
-                  <th className="px-4 py-3.5">Categoria</th>
-                  <th className="px-4 py-3.5 text-right">Preço</th>
-                  <th className="px-4 py-3.5 text-right">Stock</th>
-                  <th className="px-4 py-3.5 text-right">Ações</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#EFE6D5]">
-                {products.map((product) => (
-                  <tr key={product.id} className="hover:bg-[#F7F1E7]/70">
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-3">
-                        <div className="h-12 w-10 shrink-0 overflow-hidden rounded-lg bg-[#EAE0CF]">
-                          <SafeImage
-                            src={product.imageUrl}
-                            alt={product.title}
-                            className={`h-full w-full object-cover ${product.imagePosition || 'object-center'}`}
-                          />
-                        </div>
-                        <div className="min-w-0">
-                          <p className="font-semibold text-[#0A0908] truncate">{product.title}</p>
-                          <p className="text-xs text-[#7A6E5C]">
-                            {product.featured ? 'Destaque' : 'Catálogo'}
-                            {product.onSale ? ' · Promoção' : ''}
-                          </p>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="px-4 py-3 text-[#4D4438] capitalize">{product.category}</td>
-                    <td className="px-4 py-3 text-right font-semibold text-[#0A0908] tabular-nums whitespace-nowrap">
-                      {formatKz(product.priceKz)}
-                    </td>
-                    <td className="px-4 py-3 text-right tabular-nums">
-                      <span className={product.stock <= 5 ? 'font-semibold text-[#6B1D2C]' : 'text-[#3E352A]'}>
-                        {product.stock}
+          <>
+            {/* Mobile-first compact product cards */}
+            <div className="space-y-3 md:hidden">
+              {products.map((product) => (
+                <div
+                  key={product.id}
+                  className="muie-glass-card rounded-2xl border border-[#DFCCA8] p-3.5 flex gap-3"
+                >
+                  <div className="h-20 w-16 shrink-0 overflow-hidden rounded-xl bg-[#EAE0CF]">
+                    <SafeImage
+                      src={product.imageUrl}
+                      alt={product.title}
+                      className={`h-full w-full object-cover ${product.imagePosition || 'object-center'}`}
+                    />
+                  </div>
+                  <div className="flex-1 min-w-0 flex flex-col justify-between">
+                    <div>
+                      <p className="font-semibold text-sm text-[#0A0908] line-clamp-1">
+                        {product.title}
+                      </p>
+                      <p className="text-xs text-[#7A6E5C] capitalize mt-0.5">
+                        {product.category} · Stock:{' '}
+                        <span className={product.stock <= 5 ? 'font-semibold text-[#6B1D2C]' : ''}>
+                          {product.stock}
+                        </span>
+                      </p>
+                    </div>
+                    <div className="flex items-center justify-between gap-2 mt-2">
+                      <span className="text-sm font-bold text-[#0A0908] tabular-nums">
+                        {formatKz(product.priceKz)}
                       </span>
-                    </td>
-                    <td className="px-4 py-3 text-right whitespace-nowrap">
-                      <button
-                        type="button"
-                        onClick={() => openEditForm(product)}
-                        className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium text-[#0A0908] hover:bg-[#E7DAC4] cursor-pointer mr-1"
-                        aria-label={`Editar ${product.title}`}
-                      >
-                        <Edit3 className="h-3.5 w-3.5" />
-                        <span>Editar</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => void handleDeleteProduct(product)}
-                        className="inline-flex items-center rounded-lg p-1.5 text-[#6B1D2C] hover:bg-[#6B1D2C]/10 cursor-pointer"
-                        aria-label={`Eliminar ${product.title}`}
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
-                    </td>
+                      <div className="flex items-center gap-1 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => openEditForm(product)}
+                          className="inline-flex min-h-[36px] items-center gap-1 rounded-lg bg-[#F3ECDF] px-2.5 text-xs font-medium text-[#0A0908] cursor-pointer"
+                        >
+                          <Edit3 className="h-3.5 w-3.5" />
+                          <span>Editar</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => void handleDeleteProduct(product)}
+                          className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[#6B1D2C] hover:bg-[#6B1D2C]/10 cursor-pointer"
+                          aria-label={`Eliminar ${product.title}`}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Tablet & Desktop structured table */}
+            <div className="hidden md:block muie-glass-card overflow-x-auto rounded-2xl border border-[#DFCCA8] muie-scrollbar">
+              <table className="w-full min-w-[640px] text-left text-sm">
+                <thead className="border-b border-[#E7DAC4] bg-[#F3ECDF]/85 text-xs uppercase tracking-wider text-[#5C5040]">
+                  <tr>
+                    <th className="px-4 py-3.5">Peça</th>
+                    <th className="px-4 py-3.5">Categoria</th>
+                    <th className="px-4 py-3.5 text-right">Preço</th>
+                    <th className="px-4 py-3.5 text-right">Stock</th>
+                    <th className="px-4 py-3.5 text-right">Ações</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-[#EFE6D5]">
+                  {products.map((product) => (
+                    <tr key={product.id} className="hover:bg-[#F7F1E7]/70">
+                      <td className="px-4 py-3">
+                        <div className="flex items-center gap-3">
+                          <div className="h-12 w-10 shrink-0 overflow-hidden rounded-lg bg-[#EAE0CF]">
+                            <SafeImage
+                              src={product.imageUrl}
+                              alt={product.title}
+                              className={`h-full w-full object-cover ${product.imagePosition || 'object-center'}`}
+                            />
+                          </div>
+                          <div className="min-w-0">
+                            <p className="font-semibold text-[#0A0908] truncate">{product.title}</p>
+                            <p className="text-xs text-[#7A6E5C]">
+                              {product.featured ? 'Destaque' : 'Catálogo'}
+                              {product.onSale ? ' · Promoção' : ''}
+                            </p>
+                          </div>
+                        </div>
+                      </td>
+                      <td className="px-4 py-3 text-[#4D4438] capitalize">{product.category}</td>
+                      <td className="px-4 py-3 text-right font-semibold text-[#0A0908] tabular-nums whitespace-nowrap">
+                        {formatKz(product.priceKz)}
+                      </td>
+                      <td className="px-4 py-3 text-right tabular-nums">
+                        <span className={product.stock <= 5 ? 'font-semibold text-[#6B1D2C]' : 'text-[#3E352A]'}>
+                          {product.stock}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3 text-right whitespace-nowrap">
+                        <button
+                          type="button"
+                          onClick={() => openEditForm(product)}
+                          className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium text-[#0A0908] hover:bg-[#E7DAC4] cursor-pointer mr-1"
+                          aria-label={`Editar ${product.title}`}
+                        >
+                          <Edit3 className="h-3.5 w-3.5" />
+                          <span>Editar</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => void handleDeleteProduct(product)}
+                          className="inline-flex items-center rounded-lg p-1.5 text-[#6B1D2C] hover:bg-[#6B1D2C]/10 cursor-pointer"
+                          aria-label={`Eliminar ${product.title}`}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
 
         {tab === 'encomendas' && (
@@ -545,7 +602,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     </p>
                   </div>
 
-                  <div className="flex items-center gap-4 shrink-0">
+                  <div className="flex flex-wrap items-center justify-between lg:justify-end gap-3 shrink-0 pt-2 lg:pt-0 border-t border-[#EFE6D5] lg:border-t-0">
                     <span className="text-base font-bold text-[#0A0908] tabular-nums">
                       {formatKz(order.totalKz)}
                     </span>
@@ -555,7 +612,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         void handleStatusChange(order.id, e.target.value as OrderStatus)
                       }
                       aria-label={`Estado da encomenda ${order.orderNumber}`}
-                      className="rounded-xl border border-[#D4C3A3] bg-[#F3ECDF] px-3 py-2 text-xs font-semibold text-[#0A0908] focus:outline-none cursor-pointer"
+                      className="min-h-[42px] rounded-xl border border-[#D4C3A3] bg-[#F3ECDF] px-3 py-2 text-base sm:text-xs font-semibold text-[#0A0908] focus:outline-none cursor-pointer"
                     >
                       {(Object.keys(ORDER_STATUS_LABELS) as OrderStatus[]).map((st) => (
                         <option key={st} value={st}>
@@ -571,8 +628,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         )}
 
         {tab === 'clientes' && (
-          <div className="muie-glass-card overflow-x-auto rounded-2xl border border-[#DFCCA8]">
-            <table className="w-full text-left text-sm">
+          <div className="muie-glass-card overflow-x-auto rounded-2xl border border-[#DFCCA8] muie-scrollbar">
+            <table className="w-full min-w-[560px] text-left text-sm">
               <thead className="border-b border-[#E7DAC4] bg-[#F3ECDF]/85 text-xs uppercase tracking-wider text-[#5C5040]">
                 <tr>
                   <th className="px-4 py-3.5">Cliente</th>
@@ -592,9 +649,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   customers.map((c) => (
                     <tr key={c.uid}>
                       <td className="px-4 py-3 font-medium text-[#0A0908]">{c.displayName}</td>
-                      <td className="px-4 py-3 text-[#4D4438]">{c.email}</td>
-                      <td className="px-4 py-3 text-[#4D4438] tabular-nums">{c.phone || '—'}</td>
-                      <td className="px-4 py-3 text-[#4D4438]">{c.province || 'Luanda'}</td>
+                      <td className="px-4 py-3 text-[#4D4438] break-all">{c.email}</td>
+                      <td className="px-4 py-3 text-[#4D4438] tabular-nums whitespace-nowrap">{c.phone || '—'}</td>
+                      <td className="px-4 py-3 text-[#4D4438] whitespace-nowrap">{c.province || 'Luanda'}</td>
                     </tr>
                   ))
                 )}
@@ -606,16 +663,17 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
       {/* Product Create/Edit Modal */}
       {formOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl bg-[#FBF8F3] p-6 sm:p-8 shadow-2xl border border-[#E7DAC4]">
-            <div className="flex items-center justify-between pb-4 border-b border-[#E7DAC4] mb-6">
-              <h2 className="font-display text-2xl font-semibold text-[#0A0908]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs">
+          <div className="w-full max-w-2xl max-h-[92dvh] overflow-y-auto rounded-2xl sm:rounded-3xl bg-[#FBF8F3] p-5 sm:p-8 shadow-2xl border border-[#E7DAC4] muie-scrollbar">
+            <div className="flex items-center justify-between pb-4 border-b border-[#E7DAC4] mb-5 sm:mb-6">
+              <h2 className="font-display text-xl sm:text-2xl font-semibold text-[#0A0908]">
                 {editingProduct ? 'Editar Produto' : 'Adicionar Novo Produto'}
               </h2>
               <button
                 type="button"
                 onClick={() => setFormOpen(false)}
-                className="p-1.5 rounded-full hover:bg-[#EFE6D5] cursor-pointer"
+                className="flex h-10 w-10 items-center justify-center rounded-full hover:bg-[#EFE6D5] cursor-pointer"
+                aria-label="Fechar formulário"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -632,7 +690,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     required
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-[#D4C3A3] bg-white px-3.5 py-2 text-sm focus:outline-none"
+                    className="mt-1 min-h-[44px] w-full rounded-xl border border-[#D4C3A3] bg-white px-3.5 py-2 text-base sm:text-sm focus:outline-none"
                   />
                 </label>
                 <label className="block">
@@ -642,7 +700,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   <select
                     value={category}
                     onChange={(e) => setCategory(e.target.value as CategorySlug)}
-                    className="mt-1 w-full rounded-xl border border-[#D4C3A3] bg-white px-3.5 py-2 text-sm focus:outline-none"
+                    className="mt-1 min-h-[44px] w-full rounded-xl border border-[#D4C3A3] bg-white px-3.5 py-2 text-base sm:text-sm focus:outline-none"
                   >
                     {CATEGORIES.map((c) => (
                       <option key={c.slug} value={c.slug}>
@@ -653,7 +711,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </label>
               </div>
 
-              <div className="grid grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <label className="block">
                   <span className="text-xs font-semibold uppercase tracking-wider text-[#4D4438]">
                     Preço (Kz)
@@ -664,7 +722,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     min={1000}
                     value={priceKz}
                     onChange={(e) => setPriceKz(Number(e.target.value))}
-                    className="mt-1 w-full rounded-xl border border-[#D4C3A3] bg-white px-3.5 py-2 text-sm tabular-nums focus:outline-none"
+                    className="mt-1 min-h-[44px] w-full rounded-xl border border-[#D4C3A3] bg-white px-3.5 py-2 text-base sm:text-sm tabular-nums focus:outline-none"
                   />
                 </label>
                 <label className="block">
@@ -676,7 +734,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     min={0}
                     value={originalPriceKz}
                     onChange={(e) => setOriginalPriceKz(Number(e.target.value))}
-                    className="mt-1 w-full rounded-xl border border-[#D4C3A3] bg-white px-3.5 py-2 text-sm tabular-nums focus:outline-none"
+                    className="mt-1 min-h-[44px] w-full rounded-xl border border-[#D4C3A3] bg-white px-3.5 py-2 text-base sm:text-sm tabular-nums focus:outline-none"
                   />
                 </label>
                 <label className="block">
@@ -689,7 +747,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     min={0}
                     value={stock}
                     onChange={(e) => setStock(Number(e.target.value))}
-                    className="mt-1 w-full rounded-xl border border-[#D4C3A3] bg-white px-3.5 py-2 text-sm tabular-nums focus:outline-none"
+                    className="mt-1 min-h-[44px] w-full rounded-xl border border-[#D4C3A3] bg-white px-3.5 py-2 text-base sm:text-sm tabular-nums focus:outline-none"
                   />
                 </label>
               </div>
@@ -808,18 +866,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </label>
               </div>
 
-              <div className="flex justify-end gap-3 pt-4 border-t border-[#E7DAC4]">
+              <div className="flex flex-col-reverse sm:flex-row justify-end gap-2.5 sm:gap-3 pt-4 border-t border-[#E7DAC4]">
                 <button
                   type="button"
                   onClick={() => setFormOpen(false)}
-                  className="rounded-xl border border-[#D4C3A3] px-5 py-2.5 text-sm font-medium text-[#3E352A] cursor-pointer"
+                  className="min-h-[44px] rounded-xl border border-[#D4C3A3] px-5 py-2.5 text-sm font-medium text-[#3E352A] cursor-pointer"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="muie-add-btn rounded-xl px-6 py-2.5 text-sm font-semibold text-[#0A0908] cursor-pointer disabled:opacity-60"
+                  className="muie-add-btn min-h-[44px] rounded-xl px-6 py-2.5 text-sm font-semibold text-[#0A0908] cursor-pointer disabled:opacity-60"
                 >
                   {saving ? 'A guardar...' : 'Guardar Produto'}
                 </button>

@@ -40,7 +40,7 @@ export const WelcomeSplash: React.FC<WelcomeSplashProps> = ({ onEnter }) => {
 
   return (
     <motion.div
-      className="fixed inset-0 z-50 flex flex-col items-center justify-between overflow-hidden bg-[#060504] text-[#FBF8F3]"
+      className="fixed inset-0 z-50 flex h-[100dvh] w-full flex-col items-center justify-between overflow-hidden bg-[#060504] text-[#FBF8F3]"
       initial={{ opacity: 1 }}
       animate={{ opacity: phase === 'cross' ? 0 : 1 }}
       transition={{ duration: 0.65, delay: phase === 'cross' ? 0.9 : 0, ease: [0.16, 1, 0.3, 1] }}
@@ -94,26 +94,26 @@ export const WelcomeSplash: React.FC<WelcomeSplashProps> = ({ onEnter }) => {
       </AnimatePresence>
 
       {/* Subtle architectural vertical gold frames */}
-      <div className="pointer-events-none absolute inset-y-0 left-5 sm:left-8 z-30 w-px bg-gradient-to-b from-transparent via-[#D4AE6A]/30 to-transparent" />
-      <div className="pointer-events-none absolute inset-y-0 right-5 sm:right-8 z-30 w-px bg-gradient-to-b from-transparent via-[#D4AE6A]/30 to-transparent" />
+      <div className="pointer-events-none hidden min-[380px]:block absolute inset-y-0 left-3 sm:left-8 z-30 w-px bg-gradient-to-b from-transparent via-[#D4AE6A]/30 to-transparent" />
+      <div className="pointer-events-none hidden min-[380px]:block absolute inset-y-0 right-3 sm:right-8 z-30 w-px bg-gradient-to-b from-transparent via-[#D4AE6A]/30 to-transparent" />
 
       {/* Top Cinema Header */}
       <motion.div
-        className="relative z-40 flex w-full max-w-7xl items-center justify-between px-6 sm:px-10 pt-6 sm:pt-7"
+        className="relative z-40 flex w-full max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-8 lg:px-10 pt-[max(1rem,env(safe-area-inset-top))] sm:pt-7 [@media(max-height:520px)]:pt-2.5"
         initial={{ opacity: 0, y: -12 }}
         animate={{ opacity: phase === 'cross' ? 0 : 1, y: 0 }}
         transition={{ duration: 0.7 }}
       >
         <BrandLogo variant="light" />
-        <div className="flex items-center gap-5 sm:gap-7">
-          <span className="hidden sm:inline text-[11px] font-medium tracking-[0.26em] text-[#EBD09B]/85 uppercase">
+        <div className="flex items-center gap-3 sm:gap-7 shrink-0">
+          <span className="hidden md:inline text-[11px] font-medium tracking-[0.26em] text-[#EBD09B]/85 uppercase whitespace-nowrap">
             Luanda · Angola
           </span>
           {phase === 'embrace' && (
             <button
               type="button"
               onClick={handleReplayWalk}
-              className="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium text-[#E7DAC4]/80 hover:text-[#EBD09B] transition-colors cursor-pointer"
+              className="hidden sm:inline-flex items-center gap-1.5 min-h-[40px] text-xs font-medium text-[#E7DAC4]/80 hover:text-[#EBD09B] transition-colors cursor-pointer whitespace-nowrap"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               <span>Rever encontro</span>
@@ -122,7 +122,7 @@ export const WelcomeSplash: React.FC<WelcomeSplashProps> = ({ onEnter }) => {
           <button
             type="button"
             onClick={handleEnterStore}
-            className="text-xs font-semibold tracking-[0.14em] uppercase text-[#EBD09B] hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex min-h-[40px] items-center px-2 text-xs font-semibold tracking-[0.14em] uppercase text-[#EBD09B] hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             Entrar
           </button>
@@ -146,7 +146,7 @@ export const WelcomeSplash: React.FC<WelcomeSplashProps> = ({ onEnter }) => {
 
           {/* LEFT WOMAN (Velvet Noir Gown + Billowing Cape) — Walks from LEFT -> CENTER -> RIGHT */}
           <motion.div
-            className="absolute bottom-[12%] h-[68vh] sm:h-[78vh] w-[48vw] max-w-[540px] flex items-end justify-center"
+            className="absolute bottom-[16%] sm:bottom-[12%] h-[56dvh] sm:h-[74dvh] lg:h-[78dvh] [@media(max-height:520px)]:h-[68dvh] w-[54vw] sm:w-[48vw] max-w-[560px] flex items-end justify-center"
             style={{ mixBlendMode: 'lighten' }}
             initial={
               phase === 'walk'
@@ -189,7 +189,7 @@ export const WelcomeSplash: React.FC<WelcomeSplashProps> = ({ onEnter }) => {
 
           {/* RIGHT WOMAN (Liquid Champagne Silk Gown) — Walks from RIGHT -> CENTER -> LEFT */}
           <motion.div
-            className="absolute bottom-[12%] h-[68vh] sm:h-[78vh] w-[48vw] max-w-[540px] flex items-end justify-center"
+            className="absolute bottom-[16%] sm:bottom-[12%] h-[56dvh] sm:h-[74dvh] lg:h-[78dvh] [@media(max-height:520px)]:h-[68dvh] w-[54vw] sm:w-[48vw] max-w-[560px] flex items-end justify-center"
             style={{ mixBlendMode: 'lighten' }}
             initial={
               phase === 'walk'
@@ -264,49 +264,49 @@ export const WelcomeSplash: React.FC<WelcomeSplashProps> = ({ onEnter }) => {
 
       {/* Bottom Floating Typography & Prominent "Entrar na Loja" CTA */}
       <motion.div
-        className="relative z-40 flex w-full max-w-3xl flex-col items-center text-center px-6 pb-8 sm:pb-10"
+        className="relative z-40 flex w-full max-w-3xl flex-col items-center text-center px-4 sm:px-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:pb-10 [@media(max-height:520px)]:pb-3"
         initial={{ opacity: 0, y: 24 }}
         animate={{ opacity: phase === 'cross' ? 0 : 1, y: phase === 'cross' ? 16 : 0 }}
         transition={{ duration: 0.85, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
       >
-        <p className="text-[11px] font-medium tracking-[0.3em] text-[#EBD09B] uppercase mb-2 drop-shadow">
+        <p className="text-[10px] sm:text-[11px] font-medium tracking-[0.22em] sm:tracking-[0.3em] text-[#EBD09B] uppercase mb-1.5 sm:mb-2 drop-shadow">
           {phase === 'walk'
             ? 'O Encontro · Alta-Costura em Angola'
             : 'Irmandade · Elegância · Angola'}
         </p>
 
         <h1
-          className="font-display text-4xl sm:text-6xl font-semibold tracking-tight text-[#FBF8F3] leading-[1.02] drop-shadow-[0_4px_24px_rgba(0,0,0,0.75)]"
+          className="font-display text-[clamp(2rem,7vw,3.75rem)] [@media(max-height:520px)]:text-[clamp(1.75rem,5vw,2.6rem)] font-semibold tracking-tight text-[#FBF8F3] leading-[1.03] drop-shadow-[0_4px_24px_rgba(0,0,0,0.75)]"
           style={{ textWrap: 'balance' }}
         >
           Bem-vinda à <span className="muie-gold-text italic">Muié</span>
         </h1>
 
-        <p className="mt-2.5 max-w-lg text-sm sm:text-[15.5px] text-[#F3ECDF]/90 leading-relaxed drop-shadow-[0_2px_12px_rgba(0,0,0,0.85)]">
+        <p className="mt-2 sm:mt-2.5 max-w-lg text-[13px] sm:text-[15.5px] [@media(max-height:520px)]:hidden text-[#F3ECDF]/90 leading-relaxed drop-shadow-[0_2px_12px_rgba(0,0,0,0.85)]">
           {phase === 'walk'
             ? 'Duas mulheres que cruzam destinos no brilho da alta-costura angolana.'
             : 'Moda que inspira, eleva e valoriza a sua beleza em cada momento.'}
         </p>
 
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-4">
+        <div className="mt-4 sm:mt-6 [@media(max-height:520px)]:mt-3 flex flex-wrap items-center justify-center gap-3 sm:gap-4 w-full">
           <motion.button
             type="button"
             onClick={handleEnterStore}
             whileHover={{ scale: 1.035 }}
             whileTap={{ scale: 0.98 }}
-            className="muie-shimmer-btn muie-gold-gradient inline-flex items-center gap-3 rounded-full px-10 py-4 text-sm font-bold tracking-[0.08em] uppercase text-[#0A0908] shadow-[0_14px_42px_rgba(212,174,106,0.5)] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F5E1B0]"
+            className="muie-shimmer-btn muie-gold-gradient inline-flex min-h-[48px] w-full max-w-[280px] sm:w-auto items-center justify-center gap-2.5 sm:gap-3 rounded-full px-7 sm:px-10 py-3.5 sm:py-4 [@media(max-height:520px)]:py-2.5 text-xs sm:text-sm font-bold tracking-[0.08em] uppercase text-[#0A0908] shadow-[0_14px_42px_rgba(212,174,106,0.5)] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F5E1B0]"
           >
             <span>Entrar na Loja</span>
-            <ArrowRight className="h-4 w-4" />
+            <ArrowRight className="h-4 w-4 shrink-0" />
           </motion.button>
         </div>
 
         {/* Subtle scene timeline indicator */}
-        <div className="mt-5 flex items-center gap-2.5 text-[10.5px] tracking-[0.2em] uppercase text-[#E7DAC4]/75">
+        <div className="mt-3 sm:mt-5 [@media(max-height:520px)]:mt-2 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-[10px] sm:text-[10.5px] tracking-[0.16em] sm:tracking-[0.2em] uppercase text-[#E7DAC4]/75">
           <button
             type="button"
             onClick={handleReplayWalk}
-            className={`transition-colors cursor-pointer ${
+            className={`min-h-[36px] px-1 transition-colors cursor-pointer ${
               phase === 'walk' ? 'text-[#EBD09B] font-semibold' : 'hover:text-[#EBD09B]'
             }`}
           >
@@ -316,7 +316,7 @@ export const WelcomeSplash: React.FC<WelcomeSplashProps> = ({ onEnter }) => {
           <button
             type="button"
             onClick={() => setPhase('embrace')}
-            className={`transition-colors cursor-pointer ${
+            className={`min-h-[36px] px-1 transition-colors cursor-pointer ${
               phase === 'embrace' ? 'text-[#EBD09B] font-semibold' : 'hover:text-[#EBD09B]'
             }`}
           >
@@ -326,7 +326,7 @@ export const WelcomeSplash: React.FC<WelcomeSplashProps> = ({ onEnter }) => {
           <button
             type="button"
             onClick={handleEnterStore}
-            className="hover:text-[#EBD09B] transition-colors cursor-pointer"
+            className="min-h-[36px] px-1 hover:text-[#EBD09B] transition-colors cursor-pointer"
           >
             Cruzamento
           </button>

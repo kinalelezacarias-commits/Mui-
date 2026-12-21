@@ -82,11 +82,11 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
       aria-modal="true"
       aria-label="Acesso à Área Administrativa MUIÉ"
     >
-      <div className="relative w-full max-w-md rounded-3xl bg-[#0D0B09] text-[#FBF8F3] border border-[#D4AE6A]/35 p-7 sm:p-8 shadow-[0_28px_80px_rgba(0,0,0,0.85)]">
+      <div className="relative w-full max-w-md max-h-[92dvh] overflow-y-auto rounded-2xl sm:rounded-3xl bg-[#0D0B09] text-[#FBF8F3] border border-[#D4AE6A]/35 p-5 sm:p-8 shadow-[0_28px_80px_rgba(0,0,0,0.85)] muie-scrollbar">
         <button
           type="button"
           onClick={onClose}
-          className="absolute top-5 right-5 rounded-full p-1.5 text-[#E7DAC4]/70 hover:bg-white/10 hover:text-[#EBD09B] transition-colors cursor-pointer"
+          className="absolute top-4 right-4 sm:top-5 sm:right-5 flex h-9 w-9 items-center justify-center rounded-full text-[#E7DAC4]/70 hover:bg-white/10 hover:text-[#EBD09B] transition-colors cursor-pointer"
           aria-label="Fechar janela de administração"
         >
           <X className="h-5 w-5" />
@@ -125,7 +125,7 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
                 Número de Telefone
               </span>
               <div className="relative mt-1.5">
-                <Phone className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-[#D4AE6A]" />
+                <Phone className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#D4AE6A]" />
                 <input
                   type="tel"
                   required
@@ -133,7 +133,7 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="Ex: 9XXXXXXXX"
-                  className="w-full rounded-xl border border-[#362E22] bg-[#181410] py-2.5 pl-10 pr-4 text-sm text-[#FBF8F3] placeholder:text-[#7E7260] focus:border-[#D4AE6A] focus:outline-none tabular-nums"
+                  className="min-h-[44px] w-full rounded-xl border border-[#362E22] bg-[#181410] py-2.5 pl-10 pr-4 text-base sm:text-sm text-[#FBF8F3] placeholder:text-[#7E7260] focus:border-[#D4AE6A] focus:outline-none tabular-nums"
                 />
               </div>
             </label>
@@ -143,7 +143,7 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
                 Palavra-passe
               </span>
               <div className="relative mt-1.5">
-                <Lock className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-[#D4AE6A]" />
+                <Lock className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#D4AE6A]" />
                 <input
                   type={showPass ? 'text' : 'password'}
                   required
@@ -151,12 +151,12 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder={isSetup ? 'Mínimo 8 caracteres' : '••••••••'}
-                  className="w-full rounded-xl border border-[#362E22] bg-[#181410] py-2.5 pl-10 pr-11 text-sm text-[#FBF8F3] placeholder:text-[#7E7260] focus:border-[#D4AE6A] focus:outline-none"
+                  className="min-h-[44px] w-full rounded-xl border border-[#362E22] bg-[#181410] py-2.5 pl-10 pr-12 text-base sm:text-sm text-[#FBF8F3] placeholder:text-[#7E7260] focus:border-[#D4AE6A] focus:outline-none"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPass((v) => !v)}
-                  className="absolute right-3 top-2.5 p-0.5 text-[#9C907D] hover:text-[#EBD09B] cursor-pointer"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center text-[#9C907D] hover:text-[#EBD09B] cursor-pointer"
                   aria-label={showPass ? 'Ocultar palavra-passe' : 'Mostrar palavra-passe'}
                 >
                   {showPass ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -167,7 +167,7 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
             <button
               type="submit"
               disabled={submitting}
-              className="muie-add-btn mt-2 w-full rounded-xl py-3 text-sm font-bold text-[#0A0908] shadow-[0_10px_28px_rgba(212,174,106,0.35)] cursor-pointer disabled:opacity-60"
+              className="muie-add-btn mt-2 min-h-[46px] w-full rounded-xl py-3 text-sm font-bold text-[#0A0908] shadow-[0_10px_28px_rgba(212,174,106,0.35)] cursor-pointer disabled:opacity-60"
             >
               {submitting
                 ? 'A validar...'
