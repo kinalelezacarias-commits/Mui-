@@ -37,7 +37,7 @@ export const WelcomeSplash: React.FC<WelcomeSplashProps> = ({ onEnter }) => {
     setPhase('cross');
     enterTimerRef.current = window.setTimeout(() => {
       onEnter();
-    }, 1450);
+    }, 850);
   };
 
   const handleReplayWalk = () => {
@@ -67,7 +67,7 @@ export const WelcomeSplash: React.FC<WelcomeSplashProps> = ({ onEnter }) => {
       className="fixed inset-0 z-50 flex h-[100dvh] w-full flex-col items-center justify-between overflow-hidden bg-[#060504] text-[#FBF8F3]"
       initial={{ opacity: 1 }}
       animate={{ opacity: phase === 'cross' ? 0 : 1 }}
-      transition={{ duration: 0.6, delay: phase === 'cross' ? 0.85 : 0, ease: [0.16, 1, 0.3, 1] }}
+      transition={{ duration: 0.42, delay: phase === 'cross' ? 0.42 : 0, ease: [0.16, 1, 0.3, 1] }}
       role="dialog"
       aria-modal="true"
       aria-label="Boas-vindas cinematográfica MUIÉ Angola"

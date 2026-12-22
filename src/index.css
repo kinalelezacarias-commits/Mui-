@@ -313,6 +313,34 @@
   }
 }
 
+@keyframes muieEqBar {
+  0%, 100% {
+    height: 30%;
+  }
+  50% {
+    height: 100%;
+  }
+}
+
+.muie-eq-bar {
+  animation: muieEqBar 0.9s ease-in-out infinite;
+}
+
+@keyframes muieStarTwinkle {
+  0%, 100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 0.92;
+  }
+  50% {
+    transform: scale(1.16) rotate(12deg);
+    opacity: 1;
+  }
+}
+
+.muie-star-twinkle {
+  animation: muieStarTwinkle 2.4s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     animation-duration: 0.01ms !important;

@@ -31,6 +31,7 @@ import {
 import { AccountView } from './components/AccountView';
 import { AdminDashboard } from './components/AdminDashboard';
 import { AdminLoginModal } from './components/AdminLoginModal';
+import { AmbienceControls } from './components/AmbienceControls';
 import { AnimatedLuxuryWallpaper } from './components/AnimatedLuxuryWallpaper';
 import { BrandInfoModal } from './components/BrandInfoModal';
 import { BrandLogo } from './components/BrandLogo';
@@ -41,8 +42,10 @@ import { CheckoutView } from './components/CheckoutView';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { ProductCard } from './components/ProductCard';
 import { ProductDetailView } from './components/ProductDetailView';
+import { StarlightEffectOverlay } from './components/StarlightEffectOverlay';
 import { WelcomeSplash } from './components/WelcomeSplash';
 import { CATEGORIES, INITIAL_CATALOG, MEDIA } from './data/catalog';
+import { ambientAudio } from './lib/ambientAudio';
 import { auth, db, googleProvider, testConnection } from './lib/firebase';
 import {
   fetchProducts,
@@ -154,10 +157,22 @@ const HERO_SLIDES = [
 ];
 
 const CART_STORAGE_KEY = 'muie_cart_v1';
+const STARS_STORAGE_KEY = 'muie_stars_enabled_v1';
 
 export default function App() {
   // Cinematic Welcome Splash (always shown first on fresh load; can replay anytime)
   const [showWelcome, setShowWelcome] = useState(true);
+
+  // Relaxing ambient music & celestial starlight overlay toggles
+  const [musicOn, setMusicOn] = useState(false);
+  const [starsOn, setStarsOn] = useState<boolean>(() => {
+    try {
+      const saved = window.localStorage.getItem(STARS_STORAGE_KEY);
+      return saved === null ? true : saved === 'true';
+    } catch {
+      return true;
+    }
+  });
 
   // Navigation & Route state
   const [route, setRoute] = useState<AppRoute>('home');
@@ -190,7 +205,19 @@ export default function App() {
   const [cart, setCart] = useState<CartItem[]>(() => {
     try {
       const saved = window.localStorage.getItem(CART_STORAGE_KEY);
-      return saved ? (JSON.parse(saved) as CartItem[]) : [];
+      if (!saved) return [];
+      const parsed: unknown = JSON.parse(saved);
+      if (!Array.isArray(parsed)) return [];
+      return parsed.filter(
+        (item): item is CartItem =>
+          Boolean(item) &&
+          typeof item === 'object' &&
+          typeof (item as CartItem).productId === 'string' &&
+          typeof (item as CartItem).priceKz === 'number' &&
+          Number.isFinite((item as CartItem).priceKz) &&
+          typeof (item as CartItem).quantity === 'number' &&
+          (item as CartItem).quantity > 0
+      );
     } catch {
       return [];
     }
@@ -219,8 +246,41 @@ export default function App() {
   useEffect(() => {
     return () => {
       if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+      ambientAudio.dispose();
     };
   }, []);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(STARS_STORAGE_KEY, String(starsOn));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [starsOn]);
+
+  const handleToggleMusic = async () => {
+    if (musicOn) {
+      ambientAudio.stop();
+      setMusicOn(false);
+      showToast('Música desligada.');
+    } else {
+      const started = await ambientAudio.start();
+      if (started) {
+        setMusicOn(true);
+        showToast('Violino, guitarra e piano ligados.');
+      } else {
+        showToast('Não foi possível iniciar o áudio neste dispositivo.');
+      }
+    }
+  };
+
+  const handleToggleStars = () => {
+    setStarsOn((prev) => {
+      const next = !prev;
+      showToast(next ? 'Efeito de estrelinhas ligado.' : 'Efeito de estrelinhas desligado.');
+      return next;
+    });
+  };
 
   // Persist cart in localStorage
   useEffect(() => {
@@ -276,46 +336,53 @@ export default function App() {
 
   // Auth state observer
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
-      setUser(currentUser);
-      if (currentUser) {
-        try {
-          await syncUserProfile({
-            uid: currentUser.uid,
-            displayName: currentUser.displayName,
-            email: currentUser.email,
-            photoURL: currentUser.photoURL,
-          });
-        } catch {
-          // Non-blocking profile sync error
-        }
-
-        // Check admin rights
-        let adminAllowed =
-          Boolean(currentUser.emailVerified) && currentUser.email === ADMIN_EMAIL;
-        if (!adminAllowed) {
+    let unsubscribe: (() => void) | undefined;
+    try {
+      unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
+        setUser(currentUser);
+        if (currentUser) {
           try {
-            const adminDoc = await getDoc(doc(db, 'admins', currentUser.uid));
-            adminAllowed = adminDoc.exists();
+            await syncUserProfile({
+              uid: currentUser.uid,
+              displayName: currentUser.displayName,
+              email: currentUser.email,
+              photoURL: currentUser.photoURL,
+            });
           } catch {
-            adminAllowed = false;
+            // Non-blocking profile sync error
           }
-        }
-        setIsAdmin(adminAllowed);
 
-        // Load user favorites
-        try {
-          const favs = await fetchUserFavorites(currentUser.uid);
-          setFavoriteIds(new Set(favs.map((f) => f.productId)));
-        } catch {
+          // Check admin rights
+          let adminAllowed =
+            Boolean(currentUser.emailVerified) && currentUser.email === ADMIN_EMAIL;
+          if (!adminAllowed) {
+            try {
+              const adminDoc = await getDoc(doc(db, 'admins', currentUser.uid));
+              adminAllowed = adminDoc.exists();
+            } catch {
+              adminAllowed = false;
+            }
+          }
+          setIsAdmin(adminAllowed);
+
+          // Load user favorites
+          try {
+            const favs = await fetchUserFavorites(currentUser.uid);
+            setFavoriteIds(new Set(favs.map((f) => f.productId)));
+          } catch {
+            setFavoriteIds(new Set());
+          }
+        } else {
+          setIsAdmin(false);
           setFavoriteIds(new Set());
         }
-      } else {
-        setIsAdmin(false);
-        setFavoriteIds(new Set());
-      }
-    });
-    return () => unsubscribe();
+      });
+    } catch {
+      // Allow storefront to load even if auth is unavailable in restricted contexts
+    }
+    return () => {
+      if (unsubscribe) unsubscribe();
+    };
   }, []);
 
   // Close category dropdown on outside click
@@ -525,8 +592,8 @@ export default function App() {
     return products.filter((p) => p.id !== selectedProduct.id).slice(0, 4);
   }, [products, selectedProduct]);
 
-  const totalCartCount = cart.reduce((acc, item) => acc + item.quantity, 0);
-  const currentHero = HERO_SLIDES[heroIndex];
+  const totalCartCount = cart.reduce((acc, item) => acc + (item.quantity || 0), 0);
+  const currentHero = HERO_SLIDES[heroIndex % HERO_SLIDES.length] || HERO_SLIDES[0];
 
   return (
     <ErrorBoundary>
@@ -537,6 +604,9 @@ export default function App() {
           intensity={1.55}
           className="fixed inset-0 z-0 h-full w-full"
         />
+
+        {/* Feminine Celestial Starlight Overlay inside the store (toggleable ON/OFF) */}
+        <StarlightEffectOverlay enabled={starsOn && !showWelcome} />
 
         {/* Animated Welcome Entrance */}
         {showWelcome && <WelcomeSplash onEnter={() => setShowWelcome(false)} />}
@@ -1161,7 +1231,7 @@ export default function App() {
         </main>
 
         {/* LUXURY BLACK FOOTER */}
-        <footer className="relative z-10 bg-[#0A0908] text-[#FBF8F3] pt-10 sm:pt-12 pb-[max(1.5rem,env(safe-area-inset-bottom))] border-t border-[#D4AE6A]/20">
+        <footer className="relative z-10 bg-[#0A0908] text-[#FBF8F3] pt-10 sm:pt-12 pb-[max(5.25rem,calc(env(safe-area-inset-bottom)+4.5rem))] border-t border-[#D4AE6A]/20">
           <div className="muie-container">
             <div className="grid grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-[1.2fr_0.85fr_0.95fr_0.75fr_1.25fr] gap-7 sm:gap-8 pb-8 sm:pb-10 border-b border-white/10">
               <div>
@@ -1320,6 +1390,18 @@ export default function App() {
           onGoogleSignIn={handleSignIn}
         />
 
+        {/* Floating Music & Starlight Effect Controls */}
+        {!showWelcome && (
+          <AmbienceControls
+            musicOn={musicOn}
+            starsOn={starsOn}
+            onToggleMusic={() => {
+              void handleToggleMusic();
+            }}
+            onToggleStars={handleToggleStars}
+          />
+        )}
+
         {/* Subtle feedback toast */}
         <AnimatePresence>
           {toast && (
@@ -1327,7 +1409,7 @@ export default function App() {
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 16 }}
-              className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-50 max-w-[calc(100vw-2rem)] rounded-full bg-[#0A0908] border border-[#D4AE6A]/40 px-5 py-2.5 text-center text-xs font-medium text-[#EBD09B] shadow-2xl"
+              className="fixed bottom-[max(4.75rem,calc(env(safe-area-inset-bottom)+4.25rem))] sm:bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-50 max-w-[calc(100vw-2rem)] rounded-full bg-[#0A0908] border border-[#D4AE6A]/40 px-5 py-2.5 text-center text-xs font-medium text-[#EBD09B] shadow-2xl"
             >
               {toast}
             </motion.div>
