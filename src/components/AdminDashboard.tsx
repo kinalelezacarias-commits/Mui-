@@ -56,6 +56,22 @@ const IMAGE_PRESETS = [
   { label: 'Campanha Noir', url: MEDIA.heroCampaign },
 ];
 
+function parseKzInput(raw: string): number {
+  const stripped = raw.replace(/\s+/g, '').replace(/kz|aoa/gi, '').trim();
+  if (!stripped) return NaN;
+  let normalized = stripped;
+  if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(stripped)) {
+    normalized = stripped.replace(/\./g, '').replace(',', '.');
+  } else if (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(stripped)) {
+    normalized = stripped.replace(/,/g, '');
+  } else if (/^\d+(,\d+)?$/.test(stripped)) {
+    normalized = stripped.replace(',', '.');
+  }
+  const value = Number(normalized);
+  if (!Number.isFinite(value)) return NaN;
+  return Math.round(value);
+}
+
 export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   products,
   adminToken,
@@ -76,10 +92,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [formOpen, setFormOpen] = useState(false);
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState<CategorySlug>('vestidos');
-  const [priceKz, setPriceKz] = useState(45000);
-  const [originalPriceKz, setOriginalPriceKz] = useState(0);
-  const [discountPercent, setDiscountPercent] = useState(0);
-  const [stock, setStock] = useState(10);
+  const [priceInput, setPriceInput] = useState('45000');
+  const [originalPriceInput, setOriginalPriceInput] = useState('0');
+  const [stockInput, setStockInput] = useState('10');
   const [sizes, setSizes] = useState<string[]>(['S', 'M', 'L']);
   const [colors, setColors] = useState<string[]>(['Preto']);
   const [imageUrl, setImageUrl] = useState<string>(MEDIA.dressBurgundy);
@@ -90,6 +105,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [isNew, setIsNew] = useState(true);
   const [onSale, setOnSale] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [formError, setFormError] = useState('');
 
   const loadAdminData = async () => {
     setLoading(true);
@@ -98,8 +114,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         const res = await fetch('/api/admin/overview', {
           headers: { Authorization: `Bearer ${adminToken}` },
         });
+        if (res.status === 401) {
+          onAdminLogout();
+          return;
+        }
         if (!res.ok) {
-          throw new Error('Sessão expirada');
+          throw new Error('Falha ao carregar dados');
         }
         const data = (await res.json()) as {
           orders?: Order[];
@@ -134,10 +154,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     setEditingProduct(null);
     setTitle('');
     setCategory('vestidos');
-    setPriceKz(45000);
-    setOriginalPriceKz(0);
-    setDiscountPercent(0);
-    setStock(10);
+    setPriceInput('45000');
+    setOriginalPriceInput('0');
+    setStockInput('10');
     setSizes(['XS', 'S', 'M', 'L']);
     setColors(['Preto', 'Champagne']);
     setImageUrl(MEDIA.dressBurgundy);
@@ -147,6 +166,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     setFeatured(false);
     setIsNew(true);
     setOnSale(false);
+    setFormError('');
     setFormOpen(true);
   };
 
@@ -154,10 +174,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     setEditingProduct(p);
     setTitle(p.title);
     setCategory(p.category);
-    setPriceKz(p.priceKz);
-    setOriginalPriceKz(p.originalPriceKz || 0);
-    setDiscountPercent(p.discountPercent || 0);
-    setStock(p.stock);
+    setPriceInput(String(p.priceKz));
+    setOriginalPriceInput(String(p.originalPriceKz || 0));
+    setStockInput(String(p.stock));
     setSizes(p.sizes);
     setColors(p.colors);
     setImageUrl(p.imageUrl);
@@ -167,40 +186,75 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     setFeatured(p.featured);
     setIsNew(p.isNew);
     setOnSale(p.onSale);
+    setFormError('');
     setFormOpen(true);
   };
 
+  const parsedPricePreview = parseKzInput(priceInput);
+
   const handleSaveProduct = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSaving(true);
+    setFormError('');
     setNotice('');
+
+    if (!title.trim()) {
+      setFormError('Indique o nome da peça.');
+      return;
+    }
+
+    const parsedPrice = parseKzInput(priceInput);
+    if (!Number.isFinite(parsedPrice) || parsedPrice <= 0 || parsedPrice > 100000000) {
+      setFormError('Indique um preço válido entre 1 Kz e 100.000.000 Kz (exemplo: 25000).');
+      return;
+    }
+
+    const parsedOriginal = parseKzInput(originalPriceInput);
+    const cleanOriginal =
+      Number.isFinite(parsedOriginal) && parsedOriginal > 0
+        ? Math.min(100000000, parsedOriginal)
+        : 0;
+
+    const rawStock = Number(stockInput);
+    if (!Number.isFinite(rawStock) || rawStock < 0) {
+      setFormError('Indique um stock válido (0 ou superior).');
+      return;
+    }
+    const cleanStock = Math.min(100000, Math.floor(rawStock));
+
+    const cleanImageUrl = imageUrl.trim();
+    if (!cleanImageUrl || !(cleanImageUrl.startsWith('/') || /^https?:\/\//i.test(cleanImageUrl))) {
+      setFormError('Indique um URL de fotografia válido (começando por /, http:// ou https://).');
+      return;
+    }
+
+    setSaving(true);
     try {
       const effectiveOriginal =
-        onSale && originalPriceKz > priceKz ? originalPriceKz : 0;
+        onSale && cleanOriginal > parsedPrice ? cleanOriginal : 0;
       const effectiveDiscount =
-        onSale && effectiveOriginal > priceKz
-          ? Math.round(((effectiveOriginal - priceKz) / effectiveOriginal) * 100)
-          : onSale
-          ? discountPercent
+        onSale && effectiveOriginal > parsedPrice
+          ? Math.round(((effectiveOriginal - parsedPrice) / effectiveOriginal) * 100)
           : 0;
 
       const payload = {
-        title,
+        title: title.trim(),
         category,
-        priceKz,
+        priceKz: parsedPrice,
         originalPriceKz: effectiveOriginal,
         discountPercent: effectiveDiscount,
-        stock,
+        stock: cleanStock,
         sizes: sizes.length > 0 ? sizes : ['M'],
         colors: colors.length > 0 ? colors : ['Preto'],
-        imageUrl,
+        imageUrl: imageUrl.trim(),
         imagePosition,
-        material,
-        description: description || `${title} — Coleção exclusiva MUIÉ Angola.`,
+        material: material.trim(),
+        description: description.trim() || `${title.trim()} — Coleção exclusiva MUIÉ Angola.`,
         featured,
         isNew,
         onSale,
       };
+
+      let savedPrice = parsedPrice;
 
       if (adminToken) {
         const url = editingProduct
@@ -215,26 +269,37 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           },
           body: JSON.stringify(payload),
         });
+        const data = (await res.json().catch(() => ({}))) as {
+          error?: string;
+          product?: Product;
+        };
+        if (res.status === 401) {
+          onAdminLogout();
+          return;
+        }
         if (!res.ok) {
-          const data = (await res.json()) as { error?: string };
-          throw new Error(data.error || 'Erro ao guardar');
+          throw new Error(data.error || 'Erro ao guardar produto.');
+        }
+        if (data.product && typeof data.product.priceKz === 'number') {
+          savedPrice = data.product.priceKz;
         }
       } else {
-        await saveFirestoreProduct(
-          payload,
-          editingProduct && !editingProduct.isLocalFallback ? editingProduct.id : undefined
-        );
+        await saveFirestoreProduct(payload, editingProduct ? editingProduct.id : undefined);
       }
 
+      await onRefreshProducts();
       setFormOpen(false);
       setNotice(
         editingProduct
-          ? 'Produto atualizado com sucesso.'
-          : 'Novo produto publicado na loja.'
+          ? `Guardado com sucesso! Novo preço de "${payload.title}": ${formatKz(savedPrice)}.`
+          : `Novo produto publicado por ${formatKz(savedPrice)}.`
       );
-      await onRefreshProducts();
-    } catch {
-      setNotice('Erro ao guardar produto. Confirme os dados e tente novamente.');
+    } catch (err) {
+      const msg =
+        err instanceof Error && err.message
+          ? err.message
+          : 'Erro ao guardar produto. Confirme os dados e tente novamente.';
+      setFormError(msg);
     } finally {
       setSaving(false);
     }
@@ -486,7 +551,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                           className="inline-flex min-h-[36px] items-center gap-1 rounded-lg bg-[#F3ECDF] px-2.5 text-xs font-medium text-[#0A0908] cursor-pointer"
                         >
                           <Edit3 className="h-3.5 w-3.5" />
-                          <span>Editar</span>
+                          <span>Editar / Preço</span>
                         </button>
                         <button
                           type="button"
@@ -553,7 +618,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                           aria-label={`Editar ${product.title}`}
                         >
                           <Edit3 className="h-3.5 w-3.5" />
-                          <span>Editar</span>
+                          <span>Editar / Preço</span>
                         </button>
                         <button
                           type="button"
@@ -680,6 +745,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             </div>
 
             <form onSubmit={handleSaveProduct} className="space-y-4">
+              {formError && (
+                <div
+                  role="alert"
+                  className="rounded-xl border border-[#B5312A]/40 bg-[#B5312A]/10 px-4 py-2.5 text-xs font-medium text-[#6B1D2C]"
+                >
+                  {formError}
+                </div>
+              )}
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <label className="block">
                   <span className="text-xs font-semibold uppercase tracking-wider text-[#4D4438]">
@@ -690,7 +764,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     required
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
-                    className="mt-1 min-h-[44px] w-full rounded-xl border border-[#D4C3A3] bg-white px-3.5 py-2 text-base sm:text-sm focus:outline-none"
+                    className="mt-1 min-h-[44px] w-full rounded-xl border border-[#D4C3A3] bg-white px-3.5 py-2 text-base sm:text-sm focus:outline-none focus:border-[#0A0908]"
                   />
                 </label>
                 <label className="block">
@@ -700,7 +774,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   <select
                     value={category}
                     onChange={(e) => setCategory(e.target.value as CategorySlug)}
-                    className="mt-1 min-h-[44px] w-full rounded-xl border border-[#D4C3A3] bg-white px-3.5 py-2 text-base sm:text-sm focus:outline-none"
+                    className="mt-1 min-h-[44px] w-full rounded-xl border border-[#D4C3A3] bg-white px-3.5 py-2 text-base sm:text-sm focus:outline-none focus:border-[#0A0908]"
                   >
                     {CATEGORIES.map((c) => (
                       <option key={c.slug} value={c.slug}>
@@ -717,24 +791,34 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     Preço (Kz)
                   </span>
                   <input
-                    type="number"
+                    type="text"
+                    inputMode="numeric"
                     required
-                    min={1000}
-                    value={priceKz}
-                    onChange={(e) => setPriceKz(Number(e.target.value))}
-                    className="mt-1 min-h-[44px] w-full rounded-xl border border-[#D4C3A3] bg-white px-3.5 py-2 text-base sm:text-sm tabular-nums focus:outline-none"
+                    value={priceInput}
+                    onChange={(e) => {
+                      setPriceInput(e.target.value);
+                      setFormError('');
+                    }}
+                    placeholder="Ex: 35000"
+                    className="mt-1 min-h-[44px] w-full rounded-xl border border-[#C99B4E] bg-white px-3.5 py-2 text-base sm:text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-[#D4AE6A]/40"
                   />
+                  <span className="mt-1 block text-[11px] text-[#7A6E5C] tabular-nums">
+                    {Number.isFinite(parsedPricePreview) && parsedPricePreview > 0
+                      ? `Na loja: ${formatKz(parsedPricePreview)}`
+                      : 'Introduza um valor em Kwanzas'}
+                  </span>
                 </label>
                 <label className="block">
                   <span className="text-xs font-semibold uppercase tracking-wider text-[#4D4438]">
                     Preço Original
                   </span>
                   <input
-                    type="number"
-                    min={0}
-                    value={originalPriceKz}
-                    onChange={(e) => setOriginalPriceKz(Number(e.target.value))}
-                    className="mt-1 min-h-[44px] w-full rounded-xl border border-[#D4C3A3] bg-white px-3.5 py-2 text-base sm:text-sm tabular-nums focus:outline-none"
+                    type="text"
+                    inputMode="numeric"
+                    value={originalPriceInput}
+                    onChange={(e) => setOriginalPriceInput(e.target.value)}
+                    placeholder="0"
+                    className="mt-1 min-h-[44px] w-full rounded-xl border border-[#D4C3A3] bg-white px-3.5 py-2 text-base sm:text-sm tabular-nums focus:outline-none focus:border-[#0A0908]"
                   />
                 </label>
                 <label className="block">
@@ -745,9 +829,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     type="number"
                     required
                     min={0}
-                    value={stock}
-                    onChange={(e) => setStock(Number(e.target.value))}
-                    className="mt-1 min-h-[44px] w-full rounded-xl border border-[#D4C3A3] bg-white px-3.5 py-2 text-base sm:text-sm tabular-nums focus:outline-none"
+                    step={1}
+                    value={stockInput}
+                    onChange={(e) => setStockInput(e.target.value)}
+                    className="mt-1 min-h-[44px] w-full rounded-xl border border-[#D4C3A3] bg-white px-3.5 py-2 text-base sm:text-sm tabular-nums focus:outline-none focus:border-[#0A0908]"
                   />
                 </label>
               </div>
@@ -761,7 +846,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   required
                   value={imageUrl}
                   onChange={(e) => setImageUrl(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-[#D4C3A3] bg-white px-3.5 py-2 text-sm focus:outline-none"
+                  className="mt-1 min-h-[44px] w-full rounded-xl border border-[#D4C3A3] bg-white px-3.5 py-2 text-base sm:text-sm focus:outline-none focus:border-[#0A0908]"
                 />
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {IMAGE_PRESETS.map((preset) => (
@@ -786,7 +871,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   required
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-[#D4C3A3] bg-white px-3.5 py-2 text-sm focus:outline-none"
+                  className="mt-1 w-full rounded-xl border border-[#D4C3A3] bg-white px-3.5 py-2 text-base sm:text-sm focus:outline-none focus:border-[#0A0908]"
                 />
               </label>
 

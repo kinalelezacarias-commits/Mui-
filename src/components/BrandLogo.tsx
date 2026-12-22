@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 
 interface BrandLogoProps {
   variant?: 'light' | 'dark';
@@ -11,6 +11,8 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
   compact = false,
   onClick,
 }) => {
+  const rawId = useId();
+  const gradId = `muieGoldGrad-${rawId.replace(/:/g, '')}`;
   const textColor = variant === 'light' ? 'text-[#EBD09B]' : 'text-[#0A0908]';
   const sloganColor = variant === 'light' ? 'text-[#E7DAC4]/80' : 'text-[#4D4438]';
 
@@ -29,7 +31,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
         aria-hidden="true"
       >
         <defs>
-          <linearGradient id="muieGoldGrad" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+          <linearGradient id={gradId} x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
             <stop offset="0%" stopColor="#F5E1B0" />
             <stop offset="50%" stopColor="#D4AE6A" />
             <stop offset="100%" stopColor="#9E7330" />
@@ -38,22 +40,22 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
         {/* Minimalist Crown */}
         <path
           d="M19 20L23.5 11.5L32 16.5L40.5 11.5L45 20H19Z"
-          stroke="url(#muieGoldGrad)"
+          stroke={`url(#${gradId})`}
           strokeWidth="2.1"
           strokeLinejoin="round"
         />
-        <circle cx="23.5" cy="9.5" r="1.8" fill="url(#muieGoldGrad)" />
-        <circle cx="32" cy="13.8" r="2.1" fill="url(#muieGoldGrad)" />
-        <circle cx="40.5" cy="9.5" r="1.8" fill="url(#muieGoldGrad)" />
+        <circle cx="23.5" cy="9.5" r="1.8" fill={`url(#${gradId})`} />
+        <circle cx="32" cy="13.8" r="2.1" fill={`url(#${gradId})`} />
+        <circle cx="40.5" cy="9.5" r="1.8" fill={`url(#${gradId})`} />
         {/* Sculpted Serif M */}
         <path
           d="M12 54V26.5H19.5L32 45.2L44.5 26.5H52V54H45.5V35.2L32 54.5L18.5 35.2V54H12Z"
-          fill="url(#muieGoldGrad)"
+          fill={`url(#${gradId})`}
         />
         {/* Delicate Underline Flourish */}
         <path
           d="M10 56.5H21.5M42.5 56.5H54"
-          stroke="url(#muieGoldGrad)"
+          stroke={`url(#${gradId})`}
           strokeWidth="1.6"
           strokeLinecap="round"
         />

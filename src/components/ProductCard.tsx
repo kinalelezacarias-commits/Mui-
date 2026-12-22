@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Check, Heart, ShoppingCart } from 'lucide-react';
 import { formatKz, Product } from '../types/store';
@@ -23,6 +23,13 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 }) => {
   const [justAdded, setJustAdded] = useState(false);
   const [burstKey, setBurstKey] = useState(0);
+  const addedTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (addedTimerRef.current) window.clearTimeout(addedTimerRef.current);
+    };
+  }, []);
 
   const hasDiscount =
     Boolean(product.onSale) &&
@@ -31,11 +38,13 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
   const handleAddClick = () => {
     if (product.stock <= 0) return;
+    if (addedTimerRef.current) window.clearTimeout(addedTimerRef.current);
     onQuickAdd(product);
     setJustAdded(true);
     setBurstKey((k) => k + 1);
-    window.setTimeout(() => {
+    addedTimerRef.current = window.setTimeout(() => {
       setJustAdded(false);
+      addedTimerRef.current = null;
     }, 1250);
   };
 

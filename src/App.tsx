@@ -15,6 +15,7 @@ import {
   Headphones,
   Heart,
   Home,
+  Lock,
   Menu,
   Phone,
   Search,
@@ -68,6 +69,67 @@ const HERO_SLIDES = [
     action: 'all' as const,
     image: MEDIA.heroLuxuryAtelier,
     position: 'object-[78%_20%]',
+    isPortrait: false,
+  },
+  {
+    kicker: 'Nova Coleção',
+    title: 'Muié',
+    subtitle: 'Alfaiataria impecável, presença marcante e sofisticação em cada detalhe.',
+    cta: 'Ver novidades',
+    action: 'new' as const,
+    image: MEDIA.welcomeUserLeft,
+    position: 'object-top',
+    isPortrait: true,
+  },
+  {
+    kicker: 'Alta-Costura',
+    title: 'Elegância',
+    subtitle: 'Peças exclusivas criadas para momentos inesquecíveis em toda Angola.',
+    cta: 'Ver coleção',
+    action: 'all' as const,
+    image: MEDIA.welcomeUserRight,
+    position: 'object-top',
+    isPortrait: true,
+  },
+  {
+    kicker: 'Look do Dia',
+    title: 'Atitude',
+    subtitle: 'Jaqueta em pele chocolate, alfaiataria larga e autenticidade urbana com assinatura Muié.',
+    cta: 'Explorar looks',
+    action: 'new' as const,
+    image: MEDIA.heroLookBrown,
+    position: 'object-top',
+    isPortrait: true,
+  },
+  {
+    kicker: 'Tendência',
+    title: 'Vibração',
+    subtitle: 'Cores vibrantes e cortes fluidos que iluminam cada passeio em Luanda.',
+    cta: 'Ver novidades',
+    action: 'new' as const,
+    image: MEDIA.heroLookOrange,
+    position: 'object-top',
+    isPortrait: true,
+  },
+  {
+    kicker: 'Estilo Urbano',
+    title: 'Poder',
+    subtitle: 'Blazer estruturado, mistura de texturas e confiança inconfundível.',
+    cta: 'Ver coleção',
+    action: 'all' as const,
+    image: MEDIA.heroLookBlazer,
+    position: 'object-top',
+    isPortrait: true,
+  },
+  {
+    kicker: 'Chic Minimal',
+    title: 'Marfim',
+    subtitle: 'Conjunto risca de giz em tom marfim para uma elegância fresca e intemporal.',
+    cta: 'Comprar conjunto',
+    action: 'all' as const,
+    image: MEDIA.heroLookIvory,
+    position: 'object-top',
+    isPortrait: true,
   },
   {
     kicker: 'Nova Coleção',
@@ -77,6 +139,7 @@ const HERO_SLIDES = [
     action: 'new' as const,
     image: MEDIA.suitChampagne,
     position: 'object-[50%_18%]',
+    isPortrait: false,
   },
   {
     kicker: 'Seleção Especial',
@@ -86,6 +149,7 @@ const HERO_SLIDES = [
     action: 'sale' as const,
     image: MEDIA.dressBurgundy,
     position: 'object-[50%_18%]',
+    isPortrait: false,
   },
 ];
 
@@ -112,7 +176,7 @@ export default function App() {
   const [onlySale, setOnlySale] = useState(false);
   const [selectedSize, setSelectedSize] = useState('');
   const [selectedColor, setSelectedColor] = useState('');
-  const [maxPriceKz, setMaxPriceKz] = useState(150000);
+  const [maxPriceKz, setMaxPriceKz] = useState(500000);
   const [sortBy, setSortBy] = useState<'destaques' | 'menor' | 'maior' | 'novos'>('destaques');
 
   // Auth & RBAC (adminToken kept strictly in React memory)
@@ -138,14 +202,25 @@ export default function App() {
   const [newsletterEmail, setNewsletterEmail] = useState('');
   const [newsletterMsg, setNewsletterMsg] = useState('');
   const [toast, setToast] = useState('');
+  const toastTimerRef = useRef<number | null>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   const showToast = (msg: string) => {
+    if (toastTimerRef.current) {
+      window.clearTimeout(toastTimerRef.current);
+    }
     setToast(msg);
-    window.setTimeout(() => {
-      setToast((curr) => (curr === msg ? '' : curr));
+    toastTimerRef.current = window.setTimeout(() => {
+      setToast('');
+      toastTimerRef.current = null;
     }, 2800);
   };
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    };
+  }, []);
 
   // Persist cart in localStorage
   useEffect(() => {
@@ -158,24 +233,40 @@ export default function App() {
 
   // Boot backend live catalog fetch (with Firestore fallback if populated)
   const refreshProducts = async () => {
+    let nextList: Product[] | null = null;
     try {
       const res = await fetch('/api/products');
       if (res.ok) {
         const data = (await res.json()) as { products?: Product[] };
         if (Array.isArray(data.products) && data.products.length > 0) {
-          setProducts(data.products);
-          return;
+          nextList = data.products;
         }
       }
     } catch {
       // Fallback to Firestore/local catalog if API unreachable
     }
-    const dbProducts = await fetchProducts();
-    if (dbProducts.length > 0) {
-      setProducts(dbProducts);
-    } else {
-      setProducts(INITIAL_CATALOG);
+    if (!nextList) {
+      const dbProducts = await fetchProducts();
+      nextList = dbProducts.length > 0 ? dbProducts : INITIAL_CATALOG;
     }
+    setProducts(nextList);
+    setMaxPriceKz((curr) => {
+      const highest = nextList!.reduce((max, p) => (p.priceKz > max ? p.priceKz : max), 150000);
+      const ceilMax = Math.ceil(highest / 10000) * 10000;
+      return curr >= 150000 ? ceilMax : curr;
+    });
+    setCart((prevCart) =>
+      prevCart.map((item) => {
+        const matched = nextList!.find((p) => p.id === item.productId);
+        return matched && matched.priceKz !== item.priceKz
+          ? { ...item, priceKz: matched.priceKz, title: matched.title, imageUrl: matched.imageUrl }
+          : item;
+      })
+    );
+    setSelectedProduct((curr) => {
+      if (!curr) return null;
+      return nextList!.find((p) => p.id === curr.id) || null;
+    });
   };
 
   useEffect(() => {
@@ -351,6 +442,12 @@ export default function App() {
       await toggleFavoriteInDb(user.uid, product, exists);
       showToast(exists ? 'Removido dos favoritos.' : 'Guardado nos favoritos Muié.');
     } catch {
+      setFavoriteIds((prev) => {
+        const next = new Set(prev);
+        if (exists) next.add(product.id);
+        else next.delete(product.id);
+        return next;
+      });
       showToast('Não foi possível atualizar os favoritos.');
     }
   };
@@ -388,7 +485,8 @@ export default function App() {
     setOnlySale(false);
     setSelectedSize('');
     setSelectedColor('');
-    setMaxPriceKz(150000);
+    const highest = products.reduce((max, p) => (p.priceKz > max ? p.priceKz : max), 150000);
+    setMaxPriceKz(Math.ceil(highest / 10000) * 10000);
     setSortBy('destaques');
   };
 
@@ -471,24 +569,8 @@ export default function App() {
               />
             </form>
 
-            {/* Right Icons: Admin, Account, Favorites, Bag, Mobile Menu */}
+            {/* Right Icons: Account, Favorites, Bag, Mobile Menu */}
             <div className="flex items-center gap-0.5 min-[380px]:gap-1 sm:gap-2 lg:gap-3 shrink-0">
-              <button
-                type="button"
-                onClick={() => {
-                  if (hasAdminAccess) {
-                    setRoute('admin');
-                  } else {
-                    setAdminLoginOpen(true);
-                  }
-                }}
-                aria-label="Área Administrativa"
-                className="hidden md:inline-flex h-10 lg:h-auto items-center justify-center gap-1.5 rounded-full border border-[#D4AE6A]/45 px-2.5 lg:px-3 lg:py-1.5 text-xs font-semibold text-[#EBD09B] hover:bg-[#D4AE6A]/15 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <Shield className="h-3.5 w-3.5 shrink-0" />
-                <span className="hidden lg:inline">Admin</span>
-              </button>
-
               <button
                 type="button"
                 onClick={() => {
@@ -713,20 +795,6 @@ export default function App() {
                 >
                   Contacto
                 </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMobileMenuOpen(false);
-                    if (hasAdminAccess) {
-                      setRoute('admin');
-                    } else {
-                      setAdminLoginOpen(true);
-                    }
-                  }}
-                  className="col-span-2 min-h-[46px] rounded-xl muie-add-btn px-3.5 py-2.5 text-center font-semibold text-[#0A0908] cursor-pointer"
-                >
-                  {hasAdminAccess ? 'Painel Administrativo' : 'Área Admin (Login)'}
-                </button>
               </div>
             </div>
           )}
@@ -736,28 +804,53 @@ export default function App() {
         <main className="relative z-10 flex-1">
           {route === 'home' && (
             <>
-              {/* HERO BANNER — Faithfully reproduces the reference layout with living motion */}
+              {/* HERO BANNER — Exact original full-bleed campaign layout with all slides including the two real photos */}
               <section className="relative overflow-hidden bg-[#EFE6D6]/70 border-b border-[#E7DAC4]/70">
                 <div className="muie-hero-frame relative mx-auto max-w-[1600px] min-h-[380px] sm:min-h-[460px] lg:min-h-[540px] 2xl:min-h-[600px] flex items-center">
                   {/* Full-bleed campaign background */}
                   <AnimatePresence mode="wait">
                     <motion.div
                       key={heroIndex}
-                      initial={{ opacity: 0.4, scale: 1.02 }}
+                      initial={{ opacity: 0.35, scale: 1.02 }}
                       animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0.4 }}
+                      exit={{ opacity: 0.35 }}
                       transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-                      className="absolute inset-0"
+                      className="absolute inset-0 overflow-hidden"
                     >
-                      <img
-                        src={currentHero.image}
-                        alt={currentHero.title}
-                        loading={heroIndex === 0 ? 'eager' : 'lazy'}
-                        decoding="async"
-                        fetchPriority={heroIndex === 0 ? 'high' : 'auto'}
-                        referrerPolicy="no-referrer"
-                        className={`h-full w-full object-cover muie-hero-animate ${currentHero.position}`}
-                      />
+                      {currentHero.isPortrait ? (
+                        <>
+                          {/* Ambient blurred full-bleed extension so wide screens stay seamless */}
+                          <img
+                            src={currentHero.image}
+                            alt=""
+                            aria-hidden="true"
+                            referrerPolicy="no-referrer"
+                            className="h-full w-full object-cover object-center scale-110 blur-2xl opacity-55"
+                          />
+                          {/* Crisp full-height uncropped portrait aligned on the right */}
+                          <div className="absolute inset-y-0 right-0 sm:right-6 lg:right-14 flex max-w-full items-end justify-end h-full">
+                            <img
+                              src={currentHero.image}
+                              alt={currentHero.title}
+                              loading="eager"
+                              decoding="async"
+                              fetchPriority={heroIndex === 0 ? 'high' : 'auto'}
+                              referrerPolicy="no-referrer"
+                              className="h-full w-auto max-w-full object-contain object-bottom muie-hero-animate shadow-[0_0_48px_rgba(10,9,8,0.18)]"
+                            />
+                          </div>
+                        </>
+                      ) : (
+                        <img
+                          src={currentHero.image}
+                          alt={currentHero.title}
+                          loading="eager"
+                          decoding="async"
+                          fetchPriority={heroIndex === 0 ? 'high' : 'auto'}
+                          referrerPolicy="no-referrer"
+                          className={`h-full w-full object-cover muie-hero-animate ${currentHero.position}`}
+                        />
+                      )}
                       {/* Mobile-first scrim for crisp serif contrast at every width */}
                       <div className="muie-hero-scrim absolute inset-0" />
                     </motion.div>
@@ -800,7 +893,7 @@ export default function App() {
                     </button>
 
                     {/* Carousel Indicators */}
-                    <div className="mt-7 sm:mt-10 flex items-center gap-2">
+                    <div className="mt-7 sm:mt-10 flex flex-wrap items-center gap-1.5 sm:gap-2">
                       {HERO_SLIDES.map((_, idx) => (
                         <button
                           key={idx}
@@ -971,18 +1064,36 @@ export default function App() {
             />
           )}
 
-          {route === 'product' && selectedProduct && (
-            <ProductDetailView
-              product={selectedProduct}
-              relatedProducts={relatedProducts}
-              isFavorite={favoriteIds.has(selectedProduct.id)}
-              onBack={() => setRoute('catalog')}
-              onAddToCart={handleAddToCart}
-              onToggleFavorite={handleToggleFavorite}
-              onOpenProduct={openProduct}
-              onQuickAdd={(p) => handleAddToCart(p)}
-              favoriteIds={favoriteIds}
-            />
+          {route === 'product' && (
+            selectedProduct ? (
+              <ProductDetailView
+                product={selectedProduct}
+                relatedProducts={relatedProducts}
+                isFavorite={favoriteIds.has(selectedProduct.id)}
+                onBack={() => setRoute('catalog')}
+                onAddToCart={handleAddToCart}
+                onToggleFavorite={handleToggleFavorite}
+                onOpenProduct={openProduct}
+                onQuickAdd={(p) => handleAddToCart(p)}
+                favoriteIds={favoriteIds}
+              />
+            ) : (
+              <section className="muie-container py-16 text-center">
+                <p className="font-display text-2xl font-semibold text-[#0A0908]">
+                  Peça não disponível
+                </p>
+                <p className="mt-2 text-sm text-[#5C5040]">
+                  Esta peça foi removida ou já não está no catálogo.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => openCatalog({ category: 'all' })}
+                  className="muie-gold-gradient mt-6 min-h-[44px] rounded-full px-7 py-2.5 text-sm font-semibold text-[#0A0908] cursor-pointer"
+                >
+                  Explorar Catálogo
+                </button>
+              </section>
+            )
           )}
 
           {route === 'checkout' && (
@@ -993,6 +1104,7 @@ export default function App() {
               onBack={() => setRoute('home')}
               onOrderSuccess={() => {
                 setCart([]);
+                void refreshProducts();
               }}
             />
           )}
@@ -1091,18 +1203,6 @@ export default function App() {
                       Rever boas-vindas
                     </button>
                   </li>
-                  <li>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (hasAdminAccess) setRoute('admin');
-                        else setAdminLoginOpen(true);
-                      }}
-                      className="hover:text-[#EBD09B] cursor-pointer"
-                    >
-                      Área Administrativa
-                    </button>
-                  </li>
                 </ul>
               </div>
 
@@ -1170,10 +1270,23 @@ export default function App() {
 
             <div className="pt-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left text-xs text-[#C9BDA6]/75">
               <p>© 2026 Muié. Todos os direitos reservados.</p>
-              <p className="font-editorial italic text-base text-[#D4AE6A] inline-flex items-center gap-1.5">
-                Sempre consigo
-                <Heart className="h-3.5 w-3.5" />
-              </p>
+              <div className="inline-flex items-center gap-3">
+                <p className="font-editorial italic text-base text-[#D4AE6A] inline-flex items-center gap-1.5">
+                  Sempre consigo
+                  <Heart className="h-3.5 w-3.5" />
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (hasAdminAccess) setRoute('admin');
+                    else setAdminLoginOpen(true);
+                  }}
+                  aria-label="Acesso restrito"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-full text-[#C9BDA6]/35 hover:text-[#D4AE6A] hover:bg-white/5 transition-colors cursor-pointer"
+                >
+                  <Lock className="h-3.5 w-3.5" />
+                </button>
+              </div>
             </div>
           </div>
         </footer>

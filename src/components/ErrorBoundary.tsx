@@ -20,7 +20,7 @@ export class ErrorBoundary extends React.Component<
   render() {
     if (this.state.hasError) {
       return (
-        <div className="flex min-h-screen flex-col items-center justify-center bg-[#0A0908] px-6 text-center text-[#FBF8F3]">
+        <div className="flex min-h-[100dvh] flex-col items-center justify-center bg-[#0A0908] px-6 text-center text-[#FBF8F3]">
           <h1 className="font-display text-3xl font-semibold text-[#EBD09B]">
             Muié — Moda que inspira.
           </h1>

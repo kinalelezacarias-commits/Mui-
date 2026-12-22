@@ -1,6 +1,7 @@
 import crypto from 'crypto';
 import dotenv from 'dotenv';
-import express, { NextFunction, Request, Response } from 'express';
+import express from 'express';
+import type { NextFunction, Request, Response } from 'express';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -466,9 +467,76 @@ let products: StoreProduct[] = [
   },
 ];
 
+const DATA_DIR = path.resolve(__dirname, 'data');
+const PRODUCTS_STORE_PATH = path.join(DATA_DIR, 'products.json');
+const ORDERS_STORE_PATH = path.join(DATA_DIR, 'orders.json');
+const SUBSCRIBERS_STORE_PATH = path.join(DATA_DIR, 'subscribers.json');
+const CUSTOMERS_STORE_PATH = path.join(DATA_DIR, 'customers.json');
+
+function loadPersistedJson<T>(filePath: string): T | null {
+  try {
+    if (!fs.existsSync(filePath)) return null;
+    const raw = fs.readFileSync(filePath, 'utf8');
+    return JSON.parse(raw) as T;
+  } catch (err) {
+    console.warn(`Não foi possível ler ${path.basename(filePath)}:`, err);
+    return null;
+  }
+}
+
+function savePersistedJson(filePath: string, data: unknown): void {
+  try {
+    fs.mkdirSync(path.dirname(filePath), { recursive: true });
+    const tmpPath = `${filePath}.tmp`;
+    fs.writeFileSync(tmpPath, JSON.stringify(data, null, 2), 'utf8');
+    fs.renameSync(tmpPath, filePath);
+  } catch (err) {
+    console.warn(`Não foi possível gravar ${path.basename(filePath)}:`, err);
+  }
+}
+
+function savePersistedProducts(list: StoreProduct[]): void {
+  savePersistedJson(PRODUCTS_STORE_PATH, list);
+}
+
+const persistedProducts = loadPersistedJson<StoreProduct[]>(PRODUCTS_STORE_PATH);
+if (Array.isArray(persistedProducts) && persistedProducts.length > 0) {
+  products = persistedProducts;
+}
+
 const orders: StoreOrder[] = [];
+const persistedOrders = loadPersistedJson<StoreOrder[]>(ORDERS_STORE_PATH);
+if (Array.isArray(persistedOrders)) {
+  orders.push(...persistedOrders);
+}
+
 const subscribers: StoreSubscriber[] = [];
+const persistedSubscribers = loadPersistedJson<StoreSubscriber[]>(SUBSCRIBERS_STORE_PATH);
+if (Array.isArray(persistedSubscribers)) {
+  subscribers.push(...persistedSubscribers);
+}
+
 const customers = new Map<string, StoreCustomer>();
+const persistedCustomers = loadPersistedJson<Array<[string, StoreCustomer]>>(CUSTOMERS_STORE_PATH);
+if (Array.isArray(persistedCustomers)) {
+  for (const entry of persistedCustomers) {
+    if (Array.isArray(entry) && entry.length === 2 && typeof entry[0] === 'string' && entry[1]) {
+      customers.set(entry[0], entry[1]);
+    }
+  }
+}
+
+function savePersistedOrders(): void {
+  savePersistedJson(ORDERS_STORE_PATH, orders);
+}
+
+function savePersistedSubscribers(): void {
+  savePersistedJson(SUBSCRIBERS_STORE_PATH, subscribers);
+}
+
+function savePersistedCustomers(): void {
+  savePersistedJson(CUSTOMERS_STORE_PATH, Array.from(customers.entries()));
+}
 
 function slugify(text: string): string {
   return text
@@ -613,12 +681,16 @@ app.post('/api/orders', (req: Request, res: Response) => {
   const notes = typeof body.notes === 'string' ? body.notes.trim().slice(0, 400) : '';
   const rawItems = Array.isArray(body.items) ? body.items : [];
 
-  if (customerName.length < 2 || customerPhone.length < 8 || address.length < 4) {
-    res.status(400).json({ error: 'Preencha corretamente os dados de entrega.' });
+  if (customerName.length < 2 || customerPhone.replace(/\D/g, '').length < 9 || address.length < 4) {
+    res.status(400).json({ error: 'Preencha corretamente os dados de entrega e um número com pelo menos 9 dígitos.' });
     return;
   }
   if (!VALID_PAYMENT_METHODS.has(paymentMethod)) {
     res.status(400).json({ error: 'Método de pagamento inválido.' });
+    return;
+  }
+  if (paymentMethod === 'entrega' && province !== 'Luanda') {
+    res.status(400).json({ error: 'Pagamento na entrega está disponível apenas em Luanda.' });
     return;
   }
   if (rawItems.length === 0 || rawItems.length > 30) {
@@ -626,25 +698,32 @@ app.post('/api/orders', (req: Request, res: Response) => {
     return;
   }
 
-  // Recompute prices server-side from authoritative catalog
+  // Recompute prices server-side and validate total stock per product before mutating
   const validatedItems: StoreOrder['items'] = [];
+  const stockDeltas = new Map<string, number>();
   let subtotalKz = 0;
 
   for (const item of rawItems) {
     const productId = typeof item?.productId === 'string' ? item.productId : '';
-    const quantity = Math.max(1, Math.min(20, Math.floor(Number(item?.quantity) || 1)));
-    const size = typeof item?.size === 'string' ? item.size.slice(0, 20) : 'M';
-    const color = typeof item?.color === 'string' ? item.color.slice(0, 30) : 'Preto';
+    const rawQty = Number(item?.quantity);
+    if (!Number.isFinite(rawQty) || rawQty < 1) {
+      res.status(400).json({ error: 'Quantidade inválida no carrinho.' });
+      return;
+    }
+    const quantity = Math.max(1, Math.min(20, Math.floor(rawQty)));
+    const size = typeof item?.size === 'string' && item.size.trim() ? item.size.trim().slice(0, 20) : 'M';
+    const color = typeof item?.color === 'string' && item.color.trim() ? item.color.trim().slice(0, 30) : 'Preto';
     const product = products.find((p) => p.id === productId);
     if (!product) {
       res.status(400).json({ error: 'Um dos produtos no carrinho já não existe.' });
       return;
     }
-    if (product.stock < quantity) {
+    const nextRequested = (stockDeltas.get(product.id) || 0) + quantity;
+    if (product.stock < nextRequested) {
       res.status(409).json({ error: `Stock insuficiente para ${product.title}.` });
       return;
     }
-    product.stock -= quantity;
+    stockDeltas.set(product.id, nextRequested);
     subtotalKz += product.priceKz * quantity;
     validatedItems.push({
       productId: product.id,
@@ -656,6 +735,12 @@ app.post('/api/orders', (req: Request, res: Response) => {
       imageUrl: product.imageUrl,
     });
   }
+
+  for (const [productId, delta] of stockDeltas.entries()) {
+    const product = products.find((p) => p.id === productId);
+    if (product) product.stock = Math.max(0, product.stock - delta);
+  }
+  savePersistedProducts(products);
 
   const shippingKz = getShippingCostKz(province, subtotalKz);
   const totalKz = subtotalKz + shippingKz;
@@ -687,6 +772,7 @@ app.post('/api/orders', (req: Request, res: Response) => {
   };
 
   orders.unshift(newOrder);
+  savePersistedOrders();
 
   const custKey = customerEmail || customerPhone;
   if (custKey) {
@@ -697,6 +783,7 @@ app.post('/api/orders', (req: Request, res: Response) => {
       phone: customerPhone,
       province,
     });
+    savePersistedCustomers();
   }
 
   res.status(201).json({ order: newOrder });
@@ -714,6 +801,7 @@ app.post('/api/newsletter', (req: Request, res: Response) => {
       email,
       createdAt: new Date().toISOString(),
     });
+    savePersistedSubscribers();
   }
   res.status(201).json({ ok: true });
 });
@@ -739,7 +827,14 @@ app.post('/api/admin/products', requireAdmin, (req: Request, res: Response) => {
   const stock = Math.max(0, Math.floor(Number(body.stock) || 0));
   const imageUrl = typeof body.imageUrl === 'string' ? body.imageUrl.trim() : '';
 
-  if (!title || !VALID_CATEGORIES.has(category) || !Number.isFinite(priceKz) || priceKz <= 0 || !isSafeImageUrl(imageUrl)) {
+  if (
+    !title ||
+    !VALID_CATEGORIES.has(category) ||
+    !Number.isFinite(priceKz) ||
+    priceKz <= 0 ||
+    priceKz > 100000000 ||
+    !isSafeImageUrl(imageUrl)
+  ) {
     res.status(400).json({ error: 'Dados do produto inválidos.' });
     return;
   }
@@ -780,6 +875,7 @@ app.post('/api/admin/products', requireAdmin, (req: Request, res: Response) => {
   };
 
   products.unshift(product);
+  savePersistedProducts(products);
   res.status(201).json({ product });
 });
 
@@ -793,29 +889,47 @@ app.put('/api/admin/products/:id', requireAdmin, (req: Request, res: Response) =
 
   const body = req.body || {};
   const existing = products[idx];
-  const title = typeof body.title === 'string' ? body.title.trim().slice(0, 120) : existing.title;
+  const title =
+    body.title !== undefined
+      ? typeof body.title === 'string'
+        ? body.title.trim().slice(0, 120)
+        : ''
+      : existing.title;
+  if (!title) {
+    res.status(400).json({ error: 'Indique um nome válido para a peça.' });
+    return;
+  }
   const category = typeof body.category === 'string' && VALID_CATEGORIES.has(body.category)
     ? body.category
     : existing.category;
-  const priceKz = Number.isFinite(Number(body.priceKz)) && Number(body.priceKz) > 0
-    ? Math.round(Number(body.priceKz))
-    : existing.priceKz;
-  const originalPriceKz = Number.isFinite(Number(body.originalPriceKz))
-    ? Math.max(0, Math.round(Number(body.originalPriceKz)))
+  let priceKz = existing.priceKz;
+  if (body.priceKz !== undefined) {
+    const parsedPrice = Number(body.priceKz);
+    if (!Number.isFinite(parsedPrice) || parsedPrice <= 0 || parsedPrice > 100000000) {
+      res.status(400).json({ error: 'Indique um preço válido entre 1 Kz e 100.000.000 Kz.' });
+      return;
+    }
+    priceKz = Math.round(parsedPrice);
+  }
+  const originalPriceKz = body.originalPriceKz !== undefined && Number.isFinite(Number(body.originalPriceKz))
+    ? Math.max(0, Math.min(100000000, Math.round(Number(body.originalPriceKz))))
     : existing.originalPriceKz;
-  const stock = Number.isFinite(Number(body.stock))
-    ? Math.max(0, Math.floor(Number(body.stock)))
+  const stock = body.stock !== undefined && Number.isFinite(Number(body.stock))
+    ? Math.max(0, Math.min(100000, Math.floor(Number(body.stock))))
     : existing.stock;
-  const imageUrl = typeof body.imageUrl === 'string' && isSafeImageUrl(body.imageUrl)
-    ? body.imageUrl.trim()
-    : existing.imageUrl;
+  let imageUrl = existing.imageUrl;
+  if (body.imageUrl !== undefined) {
+    if (typeof body.imageUrl !== 'string' || !isSafeImageUrl(body.imageUrl)) {
+      res.status(400).json({ error: 'URL da fotografia inválido.' });
+      return;
+    }
+    imageUrl = body.imageUrl.trim();
+  }
 
   const onSale = typeof body.onSale === 'boolean' ? body.onSale : existing.onSale;
   const discountPercent =
     onSale && originalPriceKz > priceKz
       ? Math.round(((originalPriceKz - priceKz) / originalPriceKz) * 100)
-      : onSale
-      ? existing.discountPercent
       : 0;
 
   products[idx] = {
@@ -851,6 +965,7 @@ app.put('/api/admin/products/:id', requireAdmin, (req: Request, res: Response) =
         : existing.material,
   };
 
+  savePersistedProducts(products);
   res.json({ product: products[idx] });
 });
 
@@ -862,6 +977,7 @@ app.delete('/api/admin/products/:id', requireAdmin, (req: Request, res: Response
     return;
   }
   products = next;
+  savePersistedProducts(products);
   res.json({ ok: true });
 });
 
@@ -878,7 +994,12 @@ app.patch('/api/admin/orders/:id/status', requireAdmin, (req: Request, res: Resp
     return;
   }
   order.status = status;
+  savePersistedOrders();
   res.json({ order });
+});
+
+app.all('/api/*', (_req: Request, res: Response) => {
+  res.status(404).json({ error: 'Rota da API não encontrada.' });
 });
 
 // ---------- VITE DEV / STATIC PROD ----------

@@ -104,12 +104,16 @@ export const AccountView: React.FC<AccountViewProps> = ({
     setSavingProfile(true);
     setProfileMessage('');
     try {
-      await updateUserProfileDetails(user.uid, {
-        displayName,
-        phone,
-        province,
-        address,
-      });
+      await updateUserProfileDetails(
+        user.uid,
+        {
+          displayName,
+          phone,
+          province,
+          address,
+        },
+        user.email || undefined
+      );
       setProfileMessage('Perfil atualizado com sucesso.');
     } catch {
       setProfileMessage('Erro ao guardar alterações. Tente novamente.');
@@ -122,8 +126,8 @@ export const AccountView: React.FC<AccountViewProps> = ({
 
   if (!user) {
     return (
-      <section className="mx-auto max-w-xl px-4 py-16 text-center">
-        <div className="rounded-3xl bg-[#0A0908] text-[#FBF8F3] p-10 shadow-2xl border border-[#D4AE6A]/25">
+      <section className="mx-auto max-w-xl px-4 py-12 sm:py-16 text-center">
+        <div className="rounded-2xl sm:rounded-3xl bg-[#0A0908] text-[#FBF8F3] p-6 sm:p-10 shadow-2xl border border-[#D4AE6A]/25">
           <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full border border-[#D4AE6A]/45 bg-[#171512] text-[#EBD09B]">
             <UserIcon className="h-7 w-7" />
           </div>
@@ -332,19 +336,19 @@ export const AccountView: React.FC<AccountViewProps> = ({
                     </div>
                     <div className="text-right">
                       <span className="text-xs font-semibold uppercase tracking-wider text-[#9C732F]">
-                        {ORDER_STATUS_LABELS[order.status]}
+                        {ORDER_STATUS_LABELS[order.status] || order.status}
                       </span>
                       <p className="text-base font-bold text-[#0A0908] tabular-nums">
                         {formatKz(order.totalKz)}
                       </p>
                     </div>
                   </div>
-                  <div className="text-sm text-[#4D4438] space-y-1">
-                    <p>
+                  <div className="text-sm text-[#4D4438] space-y-1 min-w-0">
+                    <p className="break-words">
                       {order.province} · {order.municipality} — {order.address}
                     </p>
                     <p className="text-xs text-[#7A6E5C]">
-                      Pagamento: {PAYMENT_METHOD_LABELS[order.paymentMethod]}
+                      Pagamento: {PAYMENT_METHOD_LABELS[order.paymentMethod] || order.paymentMethod}
                     </p>
                   </div>
                   <div className="flex flex-wrap gap-2 pt-2">

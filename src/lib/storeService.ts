@@ -2,9 +2,9 @@ import {
   collection,
   deleteDoc,
   doc,
+  getDoc,
   getDocs,
   limit,
-  orderBy,
   query,
   serverTimestamp,
   setDoc,
@@ -85,48 +85,37 @@ export async function saveProduct(
   const path = `products/${id}`;
   const slug = slugify(product.title) || id;
 
+  const productData = {
+    title: product.title.trim().slice(0, 120),
+    slug,
+    category: product.category,
+    description: product.description.trim().slice(0, 1200),
+    priceKz: Number(product.priceKz),
+    originalPriceKz: Number(product.originalPriceKz || 0),
+    discountPercent: Number(product.discountPercent || 0),
+    stock: Number(product.stock),
+    sizes: product.sizes.slice(0, 12),
+    colors: product.colors.slice(0, 10),
+    imageUrl: product.imageUrl.trim().slice(0, 500),
+    imagePosition: (product.imagePosition || 'object-center').slice(0, 60),
+    featured: Boolean(product.featured),
+    isNew: Boolean(product.isNew),
+    onSale: Boolean(product.onSale),
+    material: (product.material || '').trim().slice(0, 120),
+    updatedAt: serverTimestamp(),
+  };
+
   try {
+    const ref = doc(db, 'products', id);
     if (existingId) {
-      await updateDoc(doc(db, 'products', id), {
-        title: product.title.trim().slice(0, 120),
-        slug,
-        category: product.category,
-        description: product.description.trim().slice(0, 1200),
-        priceKz: Number(product.priceKz),
-        originalPriceKz: Number(product.originalPriceKz || 0),
-        discountPercent: Number(product.discountPercent || 0),
-        stock: Number(product.stock),
-        sizes: product.sizes.slice(0, 12),
-        colors: product.colors.slice(0, 10),
-        imageUrl: product.imageUrl.trim().slice(0, 500),
-        imagePosition: (product.imagePosition || 'object-center').slice(0, 60),
-        featured: Boolean(product.featured),
-        isNew: Boolean(product.isNew),
-        onSale: Boolean(product.onSale),
-        material: (product.material || '').trim().slice(0, 120),
-        updatedAt: serverTimestamp(),
-      });
+      const snap = await getDoc(ref);
+      if (snap.exists()) {
+        await updateDoc(ref, productData);
+      } else {
+        await setDoc(ref, { ...productData, createdAt: serverTimestamp() });
+      }
     } else {
-      await setDoc(doc(db, 'products', id), {
-        title: product.title.trim().slice(0, 120),
-        slug,
-        category: product.category,
-        description: product.description.trim().slice(0, 1200),
-        priceKz: Number(product.priceKz),
-        originalPriceKz: Number(product.originalPriceKz || 0),
-        discountPercent: Number(product.discountPercent || 0),
-        stock: Number(product.stock),
-        sizes: product.sizes.slice(0, 12),
-        colors: product.colors.slice(0, 10),
-        imageUrl: product.imageUrl.trim().slice(0, 500),
-        imagePosition: (product.imagePosition || 'object-center').slice(0, 60),
-        featured: Boolean(product.featured),
-        isNew: Boolean(product.isNew),
-        onSale: Boolean(product.onSale),
-        material: (product.material || '').trim().slice(0, 120),
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-      });
+      await setDoc(ref, { ...productData, createdAt: serverTimestamp() });
     }
     return id;
   } catch (err) {
@@ -153,10 +142,8 @@ export async function syncUserProfile(user: {
   const path = `users/${user.uid}`;
   try {
     const userRef = doc(db, 'users', user.uid);
-    const snap = await getDocs(
-      query(collection(db, 'users'), where('uid', '==', user.uid), limit(1))
-    );
-    if (snap.empty) {
+    const snap = await getDoc(userRef);
+    if (!snap.exists()) {
       await setDoc(userRef, {
         uid: user.uid,
         displayName: (user.displayName || user.email.split('@')[0]).slice(0, 120),
@@ -182,17 +169,34 @@ export async function syncUserProfile(user: {
 
 export async function updateUserProfileDetails(
   uid: string,
-  data: { displayName: string; phone: string; province: string; address: string }
+  data: { displayName: string; phone: string; province: string; address: string },
+  fallbackEmail?: string
 ): Promise<void> {
   const path = `users/${uid}`;
   try {
-    await updateDoc(doc(db, 'users', uid), {
-      displayName: data.displayName.trim().slice(0, 120),
-      phone: data.phone.trim().slice(0, 40),
-      province: data.province.trim().slice(0, 60),
-      address: data.address.trim().slice(0, 240),
-      updatedAt: serverTimestamp(),
-    });
+    const userRef = doc(db, 'users', uid);
+    const snap = await getDoc(userRef);
+    if (snap.exists()) {
+      await updateDoc(userRef, {
+        displayName: data.displayName.trim().slice(0, 120),
+        phone: data.phone.trim().slice(0, 40),
+        province: data.province.trim().slice(0, 60),
+        address: data.address.trim().slice(0, 240),
+        updatedAt: serverTimestamp(),
+      });
+    } else {
+      await setDoc(userRef, {
+        uid,
+        displayName: (data.displayName.trim() || 'Cliente Muié').slice(0, 120),
+        email: (fallbackEmail || 'cliente@muie.ao').slice(0, 180),
+        phone: data.phone.trim().slice(0, 40),
+        province: data.province.trim().slice(0, 60),
+        address: data.address.trim().slice(0, 240),
+        photoURL: '',
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    }
   } catch (err) {
     handleFirestoreError(err, OperationType.UPDATE, path);
   }
@@ -279,36 +283,37 @@ export async function createOrder(
   }
 }
 
+function getTimestampMillis(value: unknown): number {
+  if (!value) return 0;
+  if (typeof value === 'string') {
+    const ms = Date.parse(value);
+    return Number.isFinite(ms) ? ms : 0;
+  }
+  if (typeof value === 'object' && value !== null) {
+    const maybeTs = value as { toMillis?: () => number; seconds?: number };
+    if (typeof maybeTs.toMillis === 'function') return maybeTs.toMillis();
+    if (typeof maybeTs.seconds === 'number') return maybeTs.seconds * 1000;
+  }
+  return 0;
+}
+
 export async function fetchUserOrders(uid: string): Promise<Order[]> {
   const path = 'orders';
   try {
     const q = query(
       collection(db, path),
       where('userId', '==', uid),
-      orderBy('createdAt', 'desc'),
       limit(40)
     );
     const snap = await getDocs(q);
-    return snap.docs.map((d) => ({
-      id: d.id,
-      ...(d.data() as Omit<Order, 'id'>),
-    }));
-  } catch {
-    // Fallback query without composite index if index isn't ready yet
-    try {
-      const qFallback = query(
-        collection(db, path),
-        where('userId', '==', uid),
-        limit(40)
-      );
-      const snap = await getDocs(qFallback);
-      return snap.docs.map((d) => ({
+    return snap.docs
+      .map((d) => ({
         id: d.id,
         ...(d.data() as Omit<Order, 'id'>),
-      }));
-    } catch (err) {
-      handleFirestoreError(err, OperationType.LIST, path);
-    }
+      }))
+      .sort((a, b) => getTimestampMillis(b.createdAt) - getTimestampMillis(a.createdAt));
+  } catch (err) {
+    handleFirestoreError(err, OperationType.LIST, path);
   }
 }
 

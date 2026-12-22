@@ -1,6 +1,6 @@
 import { initializeApp } from 'firebase/app';
 import { getAuth, GoogleAuthProvider } from 'firebase/auth';
-import { doc, getDocFromServer, getFirestore } from 'firebase/firestore';
+import { getFirestore } from 'firebase/firestore';
 import firebaseConfig from '../../firebase-applet-config.json';
 
 const app = initializeApp(firebaseConfig);
@@ -65,11 +65,7 @@ let connectionTested = false;
 export async function testConnection(): Promise<void> {
   if (connectionTested) return;
   connectionTested = true;
-  try {
-    await getDocFromServer(doc(db, 'test', 'connection'));
-  } catch (error) {
-    if (error instanceof Error && error.message.includes('the client is offline')) {
-      console.error('Verifique a configuração do Firebase.');
-    }
+  if (typeof navigator !== 'undefined' && !navigator.onLine) {
+    console.warn('Dispositivo offline — a utilizar catálogo local MUIÉ.');
   }
 }

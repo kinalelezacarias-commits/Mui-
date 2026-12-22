@@ -49,6 +49,12 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
     }
   }, [user, customerName]);
 
+  React.useEffect(() => {
+    if (province !== 'Luanda' && paymentMethod === 'entrega') {
+      setPaymentMethod('multicaixa_express');
+    }
+  }, [province, paymentMethod]);
+
   const subtotalKz = items.reduce((s, i) => s + i.priceKz * i.quantity, 0);
   const shippingKz = getShippingCostKz(province, subtotalKz);
   const totalKz = subtotalKz + shippingKz;
@@ -61,8 +67,8 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
       setError('Indique o seu nome completo.');
       return;
     }
-    if (customerPhone.trim().length < 8) {
-      setError('Indique um número de telefone angolano válido (ex: +244 923 000 000).');
+    if (customerPhone.replace(/\D/g, '').length < 9) {
+      setError('Indique um número de telefone angolano válido (mínimo 9 dígitos, ex: +244 923 000 000).');
       return;
     }
     if (address.trim().length < 5) {
@@ -97,7 +103,7 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
         }),
       });
 
-      const apiData = (await apiRes.json()) as {
+      const apiData = (await apiRes.json().catch(() => ({}))) as {
         order?: {
           orderNumber: string;
           totalKz: number;
@@ -207,6 +213,28 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
             type="button"
             onClick={onBack}
             className="muie-gold-gradient mt-8 rounded-full px-8 py-3 text-sm font-semibold text-[#0A0908] cursor-pointer"
+          >
+            Voltar à Loja
+          </button>
+        </div>
+      </section>
+    );
+  }
+
+  if (items.length === 0) {
+    return (
+      <section className="mx-auto max-w-xl px-4 py-12 sm:py-16 text-center">
+        <div className="rounded-2xl sm:rounded-3xl bg-[#F3ECDF] border border-[#E7DAC4] p-6 sm:p-10">
+          <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[#0A0908]">
+            O seu saco está vazio
+          </h1>
+          <p className="mt-2.5 text-sm text-[#5C5040]">
+            Adicione pelo menos uma peça antes de finalizar a sua encomenda.
+          </p>
+          <button
+            type="button"
+            onClick={onBack}
+            className="muie-gold-gradient mt-6 min-h-[44px] rounded-full px-7 py-2.5 text-sm font-semibold text-[#0A0908] cursor-pointer"
           >
             Voltar à Loja
           </button>

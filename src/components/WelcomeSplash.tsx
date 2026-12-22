@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import React, { useEffect, useRef, useState } from 'react';
+import { motion } from 'framer-motion';
 import { ArrowRight, RotateCcw } from 'lucide-react';
 import { MEDIA } from '../data/catalog';
 import { AnimatedLuxuryWallpaper } from './AnimatedLuxuryWallpaper';
@@ -14,23 +14,30 @@ type ScenePhase = 'walk' | 'embrace' | 'cross';
 export const WelcomeSplash: React.FC<WelcomeSplashProps> = ({ onEnter }) => {
   const [phase, setPhase] = useState<ScenePhase>('walk');
   const [cycleKey, setCycleKey] = useState(0);
+  const enterTimerRef = useRef<number | null>(null);
 
-  // Act 1 (walk) smoothly glides the two realistic women toward each other,
-  // then Act 2 (embrace) blooms into the photorealistic palace embrace!
+  useEffect(() => {
+    return () => {
+      if (enterTimerRef.current) window.clearTimeout(enterTimerRef.current);
+    };
+  }, []);
+
+  // Act 1 (walk): both full-proportion 3:4 portraits glide smoothly inward toward center.
+  // Act 2 (embrace): they rest side-by-side in full view with zero cropping at any viewport size.
   useEffect(() => {
     if (phase !== 'walk') return;
     const t = window.setTimeout(() => {
       setPhase('embrace');
-    }, 3400);
+    }, 2400);
     return () => window.clearTimeout(t);
   }, [phase, cycleKey]);
 
   const handleEnterStore = () => {
     if (phase === 'cross') return;
     setPhase('cross');
-    window.setTimeout(() => {
+    enterTimerRef.current = window.setTimeout(() => {
       onEnter();
-    }, 1550);
+    }, 1450);
   };
 
   const handleReplayWalk = () => {
@@ -38,12 +45,29 @@ export const WelcomeSplash: React.FC<WelcomeSplashProps> = ({ onEnter }) => {
     setPhase('walk');
   };
 
+  // Both photos are exact natural 3:4 (1200x1600 and 960x1280).
+  // Using flexbox side-by-side with height-based sizing guarantees 100% of BOTH photos
+  // is completely visible from head to bottom in fullscreen (1920px, 1440px, 1280px) and mobile!
+  const leftAnimate =
+    phase === 'walk'
+      ? { x: 0, y: 0, rotate: -1.5, scale: 0.99, opacity: 1 }
+      : phase === 'embrace'
+      ? { x: 0, y: [0, -4, 0], rotate: 0, scale: 1, opacity: 1 }
+      : { x: '62vw', y: -10, rotate: 4, scale: 1.03, opacity: 0 };
+
+  const rightAnimate =
+    phase === 'walk'
+      ? { x: 0, y: 0, rotate: 1.5, scale: 0.99, opacity: 1 }
+      : phase === 'embrace'
+      ? { x: 0, y: [0, -4, 0], rotate: 0, scale: 1, opacity: 1 }
+      : { x: '-62vw', y: -10, rotate: -4, scale: 1.03, opacity: 0 };
+
   return (
     <motion.div
       className="fixed inset-0 z-50 flex h-[100dvh] w-full flex-col items-center justify-between overflow-hidden bg-[#060504] text-[#FBF8F3]"
       initial={{ opacity: 1 }}
       animate={{ opacity: phase === 'cross' ? 0 : 1 }}
-      transition={{ duration: 0.65, delay: phase === 'cross' ? 0.9 : 0, ease: [0.16, 1, 0.3, 1] }}
+      transition={{ duration: 0.6, delay: phase === 'cross' ? 0.85 : 0, ease: [0.16, 1, 0.3, 1] }}
       role="dialog"
       aria-modal="true"
       aria-label="Boas-vindas cinematográfica MUIÉ Angola"
@@ -51,47 +75,14 @@ export const WelcomeSplash: React.FC<WelcomeSplashProps> = ({ onEnter }) => {
       {/* Living Animated Liquid Champagne Gold Silk Wallpaper */}
       <AnimatedLuxuryWallpaper theme="obsidian" intensity={1.15} className="absolute inset-0 h-full w-full" />
 
-      {/* ACT 2: Full-bleed Ultra-Realistic Palace Embrace Photograph (Slow Ken Burns) */}
-      <AnimatePresence>
-        {phase === 'embrace' && (
-          <motion.div
-            key={`embrace-scene-${cycleKey}`}
-            className="absolute inset-0 z-10 overflow-hidden"
-            initial={{ opacity: 0, scale: 1.06 }}
-            animate={{ opacity: 1, scale: 1.0 }}
-            exit={{ opacity: 0, scale: 1.08, filter: 'blur(4px)' }}
-            transition={{ duration: 1.25, ease: [0.16, 1, 0.3, 1] }}
-          >
-            <motion.img
-              src={MEDIA.welcomeRealEmbrace}
-              alt="Duas mulheres angolanas num abraço real e caloroso no salão MUIÉ em Luanda"
-              referrerPolicy="no-referrer"
-              className="h-full w-full object-cover object-[50%_28%]"
-              initial={{ scale: 1.0 }}
-              animate={{ scale: 1.08 }}
-              transition={{ duration: 14, ease: 'linear', repeat: Infinity, repeatType: 'reverse' }}
-            />
-            {/* Measured luxury cinema gradient scrim for effortless legibility */}
-            <div
-              className="pointer-events-none absolute inset-0"
-              style={{
-                background:
-                  'linear-gradient(180deg, rgba(6,5,4,0.68) 0%, rgba(6,5,4,0.12) 34%, rgba(6,5,4,0.18) 60%, rgba(6,5,4,0.88) 100%)',
-              }}
-            />
-            {/* Subtle golden diagonal sunbeam shimmer */}
-            <motion.div
-              className="pointer-events-none absolute inset-0"
-              style={{
-                background:
-                  'linear-gradient(115deg, transparent 20%, rgba(245,225,176,0.14) 48%, transparent 72%)',
-              }}
-              animate={{ x: ['-30%', '30%'] }}
-              transition={{ duration: 7, repeat: Infinity, repeatType: 'reverse', ease: 'easeInOut' }}
-            />
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {/* Soft dark vignette around edges for crisp typography legibility */}
+      <div
+        className="pointer-events-none absolute inset-0 z-[5]"
+        style={{
+          background:
+            'radial-gradient(circle at 50% 46%, transparent 28%, rgba(6,5,4,0.72) 100%)',
+        }}
+      />
 
       {/* Subtle architectural vertical gold frames */}
       <div className="pointer-events-none hidden min-[380px]:block absolute inset-y-0 left-3 sm:left-8 z-30 w-px bg-gradient-to-b from-transparent via-[#D4AE6A]/30 to-transparent" />
@@ -99,7 +90,7 @@ export const WelcomeSplash: React.FC<WelcomeSplashProps> = ({ onEnter }) => {
 
       {/* Top Cinema Header */}
       <motion.div
-        className="relative z-40 flex w-full max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-8 lg:px-10 pt-[max(1rem,env(safe-area-inset-top))] sm:pt-7 [@media(max-height:520px)]:pt-2.5"
+        className="relative z-40 shrink-0 flex w-full max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-8 lg:px-10 pt-[max(0.85rem,env(safe-area-inset-top))] sm:pt-5 [@media(max-height:520px)]:pt-2"
         initial={{ opacity: 0, y: -12 }}
         animate={{ opacity: phase === 'cross' ? 0 : 1, y: 0 }}
         transition={{ duration: 0.7 }}
@@ -129,172 +120,152 @@ export const WelcomeSplash: React.FC<WelcomeSplashProps> = ({ onEnter }) => {
         </div>
       </motion.div>
 
-      {/* ACTS 1 & 3: Realistic Full-Body Runway Walking & Crossing Paths */}
-      {(phase === 'walk' || phase === 'cross') && (
+      {/* Center Stage: Full, Uncropped 3:4 Side-by-Side Portraits Sized to Always Fit Viewport */}
+      <div
+        key={`portraits-${cycleKey}`}
+        className="relative z-20 flex-1 min-h-0 w-full flex items-center justify-center px-4 sm:px-8 lg:px-14 py-3 sm:py-4 overflow-hidden"
+      >
+        {/* Ambient golden meeting halo */}
+        <motion.div
+          className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl"
+          style={{
+            width: 'clamp(220px, 46vw, 560px)',
+            height: 'clamp(220px, 46vw, 560px)',
+            background:
+              'radial-gradient(circle, rgba(255,232,174,0.44) 0%, rgba(212,174,106,0.2) 45%, transparent 72%)',
+          }}
+          animate={
+            phase === 'cross'
+              ? { scale: 1.9, opacity: 0 }
+              : phase === 'embrace'
+              ? { scale: [1, 1.1, 1], opacity: [0.6, 0.88, 0.6] }
+              : { scale: 0.78, opacity: 0.4 }
+          }
+          transition={{
+            duration: phase === 'embrace' ? 4.5 : 1.1,
+            repeat: phase === 'embrace' ? Infinity : 0,
+            ease: 'easeInOut',
+          }}
+        />
+
+        {/* Subtle golden floor horizon */}
         <div
-          key={`stage-${cycleKey}-${phase}`}
-          className="pointer-events-none fixed inset-0 z-20 flex items-center justify-center overflow-hidden"
-        >
-          {/* Runway gleaming champagne floor horizon */}
-          <div
-            className="absolute bottom-[17%] left-0 right-0 h-px"
-            style={{
-              background:
-                'linear-gradient(90deg, transparent 5%, rgba(235,208,155,0.45) 50%, transparent 95%)',
-            }}
-          />
+          className="pointer-events-none absolute bottom-1 left-[8%] right-[8%] h-px"
+          style={{
+            background:
+              'linear-gradient(90deg, transparent 0%, rgba(235,208,155,0.42) 50%, transparent 100%)',
+          }}
+        />
 
-          {/* LEFT WOMAN (Velvet Noir Gown + Billowing Cape) — Walks from LEFT -> CENTER -> RIGHT */}
+        {/* Responsive Dual-Photo Container — GUARANTEES BOTH ENTIRE 3:4 PHOTOS SHOW FULLY */}
+        <div className="relative flex h-full max-h-[600px] w-full max-w-[980px] items-center justify-center gap-3 sm:gap-5 lg:gap-7">
+          {/* LEFT REAL PORTRAIT */}
           <motion.div
-            className="absolute bottom-[16%] sm:bottom-[12%] h-[56dvh] sm:h-[74dvh] lg:h-[78dvh] [@media(max-height:520px)]:h-[68dvh] w-[54vw] sm:w-[48vw] max-w-[560px] flex items-end justify-center"
-            style={{ mixBlendMode: 'lighten' }}
-            initial={
-              phase === 'walk'
-                ? { x: '-42vw', opacity: 0, scale: 0.96 }
-                : { x: '-7vw', opacity: 1, scale: 1.03 }
-            }
-            animate={
-              phase === 'walk'
+            className="relative flex h-full max-h-full w-1/2 max-w-[430px] items-center justify-center will-change-transform"
+            style={{ zIndex: phase === 'cross' ? 25 : 22 }}
+            initial={{ x: '-45vw', rotate: -6, scale: 0.92, opacity: 0 }}
+            animate={leftAnimate}
+            transition={
+              phase === 'embrace'
                 ? {
-                    x: ['-42vw', '-8vw'],
-                    y: [0, -10, 0, -9, 0, -8, 0],
-                    opacity: [0, 1, 1, 1],
-                    scale: [0.95, 1.03],
+                    x: { duration: 0.9, ease: [0.16, 1, 0.3, 1] },
+                    rotate: { duration: 0.9, ease: [0.16, 1, 0.3, 1] },
+                    scale: { duration: 0.9, ease: [0.16, 1, 0.3, 1] },
+                    y: { duration: 5.5, repeat: Infinity, ease: 'easeInOut' },
                   }
                 : {
-                    x: '68vw',
-                    y: [0, -10, 0, -8, 0],
-                    opacity: [1, 1, 0],
-                    scale: 1.08,
+                    duration: phase === 'walk' ? 2.0 : 1.25,
+                    ease: phase === 'walk' ? [0.22, 1, 0.36, 1] : [0.4, 0, 0.2, 1],
                   }
             }
-            transition={{
-              duration: phase === 'walk' ? 3.2 : 1.35,
-              ease: phase === 'walk' ? [0.22, 1, 0.36, 1] : [0.4, 0, 0.2, 1],
-            }}
           >
-            <img
-              src={MEDIA.welcomeWalkLeft}
-              alt="Modelo angolana em vestido de veludo noir caminhando com elegância"
-              referrerPolicy="no-referrer"
-              className="h-full w-full object-contain object-bottom"
-              style={{
-                maskImage:
-                  'radial-gradient(ellipse 84% 92% at 52% 52%, black 58%, transparent 100%)',
-                WebkitMaskImage:
-                  'radial-gradient(ellipse 84% 92% at 52% 52%, black 58%, transparent 100%)',
-              }}
-            />
+            <div className="inline-flex max-h-full max-w-full rounded-[20px] sm:rounded-[28px] p-[2.5px] bg-gradient-to-br from-[#F5E1B0] via-[#C99B4E] to-[#4A361A] shadow-[0_24px_64px_rgba(0,0,0,0.68),0_0_30px_rgba(212,174,106,0.24)]">
+              <div className="overflow-hidden rounded-[18px] sm:rounded-[26px] bg-[#14110D] flex items-center justify-center max-h-full max-w-full">
+                <img
+                  src={MEDIA.welcomeUserLeft}
+                  alt="Retrato oficial de boas-vindas MUIÉ"
+                  referrerPolicy="no-referrer"
+                  className="block max-h-[min(56dvh,560px)] max-w-full w-auto h-auto object-contain"
+                />
+              </div>
+            </div>
           </motion.div>
 
-          {/* RIGHT WOMAN (Liquid Champagne Silk Gown) — Walks from RIGHT -> CENTER -> LEFT */}
+          {/* RIGHT REAL PORTRAIT */}
           <motion.div
-            className="absolute bottom-[16%] sm:bottom-[12%] h-[56dvh] sm:h-[74dvh] lg:h-[78dvh] [@media(max-height:520px)]:h-[68dvh] w-[54vw] sm:w-[48vw] max-w-[560px] flex items-end justify-center"
-            style={{ mixBlendMode: 'lighten' }}
-            initial={
-              phase === 'walk'
-                ? { x: '42vw', opacity: 0, scale: 0.96 }
-                : { x: '7vw', opacity: 1, scale: 1.03 }
-            }
-            animate={
-              phase === 'walk'
+            className="relative flex h-full max-h-full w-1/2 max-w-[430px] items-center justify-center will-change-transform"
+            style={{ zIndex: phase === 'cross' ? 22 : 24 }}
+            initial={{ x: '45vw', rotate: 6, scale: 0.92, opacity: 0 }}
+            animate={rightAnimate}
+            transition={
+              phase === 'embrace'
                 ? {
-                    x: ['42vw', '8vw'],
-                    y: [0, -9, 0, -11, 0, -8, 0],
-                    opacity: [0, 1, 1, 1],
-                    scale: [0.95, 1.03],
+                    x: { duration: 0.9, ease: [0.16, 1, 0.3, 1] },
+                    rotate: { duration: 0.9, ease: [0.16, 1, 0.3, 1] },
+                    scale: { duration: 0.9, ease: [0.16, 1, 0.3, 1] },
+                    y: { duration: 5.5, repeat: Infinity, ease: 'easeInOut', delay: 0.7 },
                   }
                 : {
-                    x: '-68vw',
-                    y: [0, -9, 0, -8, 0],
-                    opacity: [1, 1, 0],
-                    scale: 1.08,
+                    duration: phase === 'walk' ? 2.0 : 1.25,
+                    ease: phase === 'walk' ? [0.22, 1, 0.36, 1] : [0.4, 0, 0.2, 1],
                   }
             }
-            transition={{
-              duration: phase === 'walk' ? 3.2 : 1.35,
-              ease: phase === 'walk' ? [0.22, 1, 0.36, 1] : [0.4, 0, 0.2, 1],
-            }}
           >
-            <img
-              src={MEDIA.welcomeWalkRight}
-              alt="Modelo angolana em vestido champagne caminhando com fluidez"
-              referrerPolicy="no-referrer"
-              className="h-full w-full object-contain object-bottom"
-              style={{
-                maskImage:
-                  'radial-gradient(ellipse 84% 92% at 48% 52%, black 58%, transparent 100%)',
-                WebkitMaskImage:
-                  'radial-gradient(ellipse 84% 92% at 48% 52%, black 58%, transparent 100%)',
-              }}
-            />
+            <div className="inline-flex max-h-full max-w-full rounded-[20px] sm:rounded-[28px] p-[2.5px] bg-gradient-to-bl from-[#F5E1B0] via-[#C99B4E] to-[#4A361A] shadow-[0_24px_64px_rgba(0,0,0,0.68),0_0_30px_rgba(212,174,106,0.24)]">
+              <div className="overflow-hidden rounded-[18px] sm:rounded-[26px] bg-[#14110D] flex items-center justify-center max-h-full max-w-full">
+                <img
+                  src={MEDIA.welcomeUserRight}
+                  alt="Retrato oficial de boas-vindas MUIÉ"
+                  referrerPolicy="no-referrer"
+                  className="block max-h-[min(56dvh,560px)] max-w-full w-auto h-auto object-contain"
+                />
+              </div>
+            </div>
           </motion.div>
-
-          {/* Golden meeting flare when they meet at center OR cross paths */}
-          <motion.div
-            className="absolute z-30 h-72 w-72 rounded-full blur-3xl"
-            style={{
-              background:
-                'radial-gradient(circle, rgba(255,236,184,0.85) 0%, rgba(212,174,106,0.35) 45%, transparent 75%)',
-            }}
-            initial={{ scale: 0.4, opacity: 0 }}
-            animate={
-              phase === 'walk'
-                ? { scale: [0.3, 0.7, 1.7], opacity: [0, 0.25, 0.9] }
-                : { scale: [0.7, 2.6], opacity: [0.95, 0] }
-            }
-            transition={{
-              duration: phase === 'walk' ? 3.3 : 1.15,
-              times: phase === 'walk' ? [0, 0.72, 1] : [0, 1],
-              ease: [0.16, 1, 0.3, 1],
-            }}
-          />
-
-          {/* Vertical champagne light veil sweeping as they cross */}
-          {phase === 'cross' && (
-            <motion.div
-              className="absolute inset-y-0 z-40 w-[2px] bg-gradient-to-b from-transparent via-[#F5E1B0] to-transparent shadow-[0_0_40px_10px_rgba(235,208,155,0.55)]"
-              initial={{ scaleY: 0, opacity: 0 }}
-              animate={{ scaleY: 1, opacity: [0, 1, 0] }}
-              transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
-            />
-          )}
         </div>
-      )}
+
+        {/* Golden vertical crossing beam when entering the store */}
+        {phase === 'cross' && (
+          <motion.div
+            className="pointer-events-none absolute inset-y-0 left-1/2 -translate-x-1/2 z-40 w-[2px] bg-gradient-to-b from-transparent via-[#F5E1B0] to-transparent shadow-[0_0_40px_10px_rgba(235,208,155,0.6)]"
+            initial={{ scaleY: 0, opacity: 0 }}
+            animate={{ scaleY: 1, opacity: [0, 1, 0] }}
+            transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
+          />
+        )}
+      </div>
 
       {/* Bottom Floating Typography & Prominent "Entrar na Loja" CTA */}
       <motion.div
-        className="relative z-40 flex w-full max-w-3xl flex-col items-center text-center px-4 sm:px-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:pb-10 [@media(max-height:520px)]:pb-3"
-        initial={{ opacity: 0, y: 24 }}
-        animate={{ opacity: phase === 'cross' ? 0 : 1, y: phase === 'cross' ? 16 : 0 }}
-        transition={{ duration: 0.85, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
+        className="relative z-40 shrink-0 flex w-full max-w-3xl flex-col items-center text-center px-4 sm:px-6 pb-[max(0.85rem,env(safe-area-inset-bottom))] sm:pb-6 [@media(max-height:520px)]:pb-2"
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: phase === 'cross' ? 0 : 1, y: phase === 'cross' ? 14 : 0 }}
+        transition={{ duration: 0.8, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
       >
-        <p className="text-[10px] sm:text-[11px] font-medium tracking-[0.22em] sm:tracking-[0.3em] text-[#EBD09B] uppercase mb-1.5 sm:mb-2 drop-shadow">
+        <p className="text-[10px] sm:text-[11px] font-medium tracking-[0.22em] sm:tracking-[0.3em] text-[#EBD09B] uppercase mb-1 drop-shadow">
           {phase === 'walk'
             ? 'O Encontro · Alta-Costura em Angola'
-            : 'Irmandade · Elegância · Angola'}
+            : 'Elegância · Essência · Angola'}
         </p>
 
         <h1
-          className="font-display text-[clamp(2rem,7vw,3.75rem)] [@media(max-height:520px)]:text-[clamp(1.75rem,5vw,2.6rem)] font-semibold tracking-tight text-[#FBF8F3] leading-[1.03] drop-shadow-[0_4px_24px_rgba(0,0,0,0.75)]"
+          className="font-display text-[clamp(1.75rem,5.5vw,3.15rem)] [@media(max-height:520px)]:text-[clamp(1.4rem,4vw,2rem)] font-semibold tracking-tight text-[#FBF8F3] leading-[1.03] drop-shadow-[0_4px_24px_rgba(0,0,0,0.85)]"
           style={{ textWrap: 'balance' }}
         >
           Bem-vinda à <span className="muie-gold-text italic">Muié</span>
         </h1>
 
-        <p className="mt-2 sm:mt-2.5 max-w-lg text-[13px] sm:text-[15.5px] [@media(max-height:520px)]:hidden text-[#F3ECDF]/90 leading-relaxed drop-shadow-[0_2px_12px_rgba(0,0,0,0.85)]">
-          {phase === 'walk'
-            ? 'Duas mulheres que cruzam destinos no brilho da alta-costura angolana.'
-            : 'Moda que inspira, eleva e valoriza a sua beleza em cada momento.'}
+        <p className="mt-1 sm:mt-1.5 max-w-lg text-[12.5px] sm:text-[14.5px] [@media(max-height:580px)]:hidden text-[#F3ECDF]/90 leading-relaxed drop-shadow-[0_2px_12px_rgba(0,0,0,0.85)]">
+          Moda que inspira, eleva e valoriza a sua beleza em cada momento.
         </p>
 
-        <div className="mt-4 sm:mt-6 [@media(max-height:520px)]:mt-3 flex flex-wrap items-center justify-center gap-3 sm:gap-4 w-full">
+        <div className="mt-3 sm:mt-4 [@media(max-height:520px)]:mt-2 flex flex-wrap items-center justify-center gap-3 w-full">
           <motion.button
             type="button"
             onClick={handleEnterStore}
             whileHover={{ scale: 1.035 }}
             whileTap={{ scale: 0.98 }}
-            className="muie-shimmer-btn muie-gold-gradient inline-flex min-h-[48px] w-full max-w-[280px] sm:w-auto items-center justify-center gap-2.5 sm:gap-3 rounded-full px-7 sm:px-10 py-3.5 sm:py-4 [@media(max-height:520px)]:py-2.5 text-xs sm:text-sm font-bold tracking-[0.08em] uppercase text-[#0A0908] shadow-[0_14px_42px_rgba(212,174,106,0.5)] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F5E1B0]"
+            className="muie-shimmer-btn muie-gold-gradient inline-flex min-h-[46px] w-full max-w-[260px] sm:w-auto items-center justify-center gap-2.5 sm:gap-3 rounded-full px-7 sm:px-9 py-2.5 sm:py-3 [@media(max-height:520px)]:py-2 text-xs sm:text-sm font-bold tracking-[0.08em] uppercase text-[#0A0908] shadow-[0_14px_42px_rgba(212,174,106,0.5)] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F5E1B0]"
           >
             <span>Entrar na Loja</span>
             <ArrowRight className="h-4 w-4 shrink-0" />
@@ -302,31 +273,31 @@ export const WelcomeSplash: React.FC<WelcomeSplashProps> = ({ onEnter }) => {
         </div>
 
         {/* Subtle scene timeline indicator */}
-        <div className="mt-3 sm:mt-5 [@media(max-height:520px)]:mt-2 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-[10px] sm:text-[10.5px] tracking-[0.16em] sm:tracking-[0.2em] uppercase text-[#E7DAC4]/75">
+        <div className="mt-1.5 sm:mt-2.5 [@media(max-height:580px)]:hidden flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-[10px] sm:text-[10.5px] tracking-[0.16em] sm:tracking-[0.2em] uppercase text-[#E7DAC4]/75">
           <button
             type="button"
             onClick={handleReplayWalk}
-            className={`min-h-[36px] px-1 transition-colors cursor-pointer ${
+            className={`min-h-[30px] px-1 transition-colors cursor-pointer ${
               phase === 'walk' ? 'text-[#EBD09B] font-semibold' : 'hover:text-[#EBD09B]'
             }`}
           >
-            Caminhada
+            Chegada
           </button>
           <span aria-hidden="true">·</span>
           <button
             type="button"
             onClick={() => setPhase('embrace')}
-            className={`min-h-[36px] px-1 transition-colors cursor-pointer ${
+            className={`min-h-[30px] px-1 transition-colors cursor-pointer ${
               phase === 'embrace' ? 'text-[#EBD09B] font-semibold' : 'hover:text-[#EBD09B]'
             }`}
           >
-            Abraço
+            Encontro
           </button>
           <span aria-hidden="true">·</span>
           <button
             type="button"
             onClick={handleEnterStore}
-            className="min-h-[36px] px-1 hover:text-[#EBD09B] transition-colors cursor-pointer"
+            className="min-h-[30px] px-1 hover:text-[#EBD09B] transition-colors cursor-pointer"
           >
             Cruzamento
           </button>

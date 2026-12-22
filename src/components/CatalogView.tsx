@@ -55,6 +55,13 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
 }) => {
   const [mobileFiltersOpen, setMobileFiltersOpen] = React.useState(false);
 
+  const dynamicMaxPrice = useMemo(() => {
+    const highest = products.reduce((max, p) => (p.priceKz > max ? p.priceKz : max), 150000);
+    return Math.ceil(highest / 10000) * 10000;
+  }, [products]);
+
+  const effectiveMaxPrice = Math.min(maxPriceKz, dynamicMaxPrice);
+
   const filteredProducts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return products
@@ -66,7 +73,7 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
         if (selectedColor && !p.colors.some((c) => c.toLowerCase() === selectedColor.toLowerCase())) {
           return false;
         }
-        if (p.priceKz > maxPriceKz) return false;
+        if (effectiveMaxPrice < dynamicMaxPrice && p.priceKz > effectiveMaxPrice) return false;
         if (q) {
           const hay = `${p.title} ${p.description} ${p.category} ${p.material || ''}`.toLowerCase();
           if (!hay.includes(q)) return false;
@@ -87,7 +94,8 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
     onlySale,
     selectedSize,
     selectedColor,
-    maxPriceKz,
+    effectiveMaxPrice,
+    dynamicMaxPrice,
     sortBy,
   ]);
 
@@ -107,7 +115,7 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
     Boolean(selectedSize) ||
     Boolean(selectedColor) ||
     Boolean(searchQuery.trim()) ||
-    maxPriceKz < 150000;
+    effectiveMaxPrice < dynamicMaxPrice;
 
   const filterPanelContent = (
     <div className="space-y-6">
@@ -235,21 +243,21 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
             Preço Máximo
           </h3>
           <span className="text-xs font-semibold text-[#0A0908] tabular-nums">
-            {formatKz(maxPriceKz)}
+            {effectiveMaxPrice >= dynamicMaxPrice ? 'Sem limite' : formatKz(effectiveMaxPrice)}
           </span>
         </div>
         <input
           type="range"
-          min={20000}
-          max={150000}
+          min={0}
+          max={dynamicMaxPrice}
           step={5000}
-          value={maxPriceKz}
+          value={effectiveMaxPrice}
           onChange={(e) => onMaxPriceChange(Number(e.target.value))}
           className="w-full accent-[#B0873E] cursor-pointer"
         />
         <div className="flex justify-between text-[11px] text-[#7A6E5C] tabular-nums mt-1">
-          <span>20.000 Kz</span>
-          <span>150.000 Kz</span>
+          <span>0 Kz</span>
+          <span>{formatKz(dynamicMaxPrice)}</span>
         </div>
       </div>
 

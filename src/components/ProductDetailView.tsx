@@ -41,11 +41,19 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
   const [selectedColor, setSelectedColor] = useState(product.colors[0] || 'Preto');
   const [quantity, setQuantity] = useState(1);
   const [addedFeedback, setAddedFeedback] = useState(false);
+  const addedTimerRef = React.useRef<number | null>(null);
+
+  React.useEffect(() => {
+    return () => {
+      if (addedTimerRef.current) window.clearTimeout(addedTimerRef.current);
+    };
+  }, []);
 
   React.useEffect(() => {
     setSelectedSize(product.sizes[0] || 'M');
     setSelectedColor(product.colors[0] || 'Preto');
     setQuantity(1);
+    setAddedFeedback(false);
   }, [product.id, product.sizes, product.colors]);
 
   const categoryLabel =
@@ -56,10 +64,17 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
     typeof product.discountPercent === 'number' &&
     product.discountPercent > 0;
 
+  const safeQuantity = Math.min(quantity, Math.max(1, product.stock));
+
   const handleAdd = () => {
-    onAddToCart(product, selectedSize, selectedColor, quantity);
+    if (product.stock <= 0) return;
+    if (addedTimerRef.current) window.clearTimeout(addedTimerRef.current);
+    onAddToCart(product, selectedSize, selectedColor, safeQuantity);
     setAddedFeedback(true);
-    window.setTimeout(() => setAddedFeedback(false), 1800);
+    addedTimerRef.current = window.setTimeout(() => {
+      setAddedFeedback(false);
+      addedTimerRef.current = null;
+    }, 1800);
   };
 
   return (
@@ -76,7 +91,7 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[1.08fr_1fr] gap-6 sm:gap-8 lg:gap-12 items-start">
         {/* Sticky Left Gallery */}
         <div className="md:sticky md:top-28 overflow-hidden rounded-2xl sm:rounded-3xl bg-[#EAE0CF] border border-[#E7DAC4]">
-          <div className="relative aspect-[3/4] max-h-[75dvh] md:max-h-none w-full">
+          <div className="relative aspect-[3/4] max-h-[75dvh] sm:max-h-[82dvh] md:max-h-none w-full">
             <SafeImage
               src={product.imageUrl}
               alt={product.title}
@@ -195,7 +210,7 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
               >
                 <Minus className="h-4 w-4" />
               </button>
-              <span className="text-sm font-semibold tabular-nums">{quantity}</span>
+              <span className="text-sm font-semibold tabular-nums">{safeQuantity}</span>
               <button
                 type="button"
                 onClick={() => setQuantity((q) => Math.min(Math.max(1, product.stock), q + 1))}
